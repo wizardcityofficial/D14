@@ -1,5 +1,3 @@
-
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -30,57 +28,139 @@ body {
 .field {
   position: absolute;
   border: 0;
+  border-radius: 2px;
   background: transparent;
   color: #17232c;
-  font-size: clamp(8px, 2vw, 15px);
-  padding: 3px;
+  font-family: Arial, sans-serif;
+  font-size: clamp(9px, 1.8vw, 14px);
+  line-height: 1.2;
+  padding: 2px;
   resize: none;
   outline: none;
+  min-width: 0;
 }
 
 .field:focus {
-  background: rgba(255,255,255,.8);
+  background: rgba(255,255,255,.88);
   outline: 1px solid #888;
 }
 
-.craft { left: 2%; top: 17%; width: 31%; height: 4%; }
-.name { left: 38%; top: 12%; width: 35%; height: 8%; }
-.magick { left: 37%; top: 37%; width: 28%; height: 5%; }
-.skill { left: 37%; top: 44%; width: 28%; height: 5%; }
-.combat { left: 37%; top: 51%; width: 28%; height: 5%; }
-.quest { left: 3%; top: 66%; width: 30%; height: 26%; }
-.items { left: 36%; top: 69%; width: 31%; height: 24%; }
+/* Character information */
+.craft {
+  left: 2%;
+  top: 17.5%;
+  width: 31%;
+  height: 4%;
+}
 
+.name {
+  left: 39%;
+  top: 12%;
+  width: 33%;
+  height: 3.8%;
+}
+
+.magick {
+  left: 46%;
+  top: 36.5%;
+  width: 17%;
+  height: 3.5%;
+}
+
+.skill {
+  left: 46%;
+  top: 43.7%;
+  width: 17%;
+  height: 3.5%;
+}
+
+.combat {
+  left: 46%;
+  top: 50.5%;
+  width: 17%;
+  height: 3.5%;
+}
+
+.quest {
+  left: 3%;
+  top: 63%;
+  width: 30%;
+  height: 29%;
+}
+
+.items {
+  left: 36%;
+  top: 69%;
+  width: 31%;
+  height: 23%;
+}
+
+/* Buff checkboxes */
 .buff {
   position: absolute;
-  width: 4%;
-  height: 4%;
-  accent-color: #75a94d;
+  appearance: none;
+  -webkit-appearance: none;
+  width: 3.2%;
+  height: 3.2%;
+  margin: 0;
+  padding: 0;
+  border: 1px solid #333;
+  border-radius: 50%;
+  background: rgba(255,255,255,.65);
+  cursor: pointer;
 }
-.b1 { left: 74%; top: 34%; }
-.b2 { left: 71%; top: 40%; }
-.b3 { left: 69%; top: 46%; }
-.b4 { left: 70%; top: 52%; }
-.b5 { left: 75%; top: 58%; }
-.b6 { left: 76%; top: 64%; }
 
+.buff:checked {
+  background: #75a94d;
+  border: 2px solid #365d25;
+  box-shadow: inset 0 0 0 2px white;
+}
+
+.b1 { left: 73.4%; top: 36.2%; }
+.b2 { left: 70.6%; top: 42.6%; }
+.b3 { left: 68.5%; top: 47.8%; }
+.b4 { left: 70%; top: 53.1%; }
+.b5 { left: 73%; top: 58.2%; }
+.b6 { left: 75.5%; top: 63.5%; }
+
+/* Hearts */
 .heart {
   position: absolute;
-  width: 6%;
-  height: 5%;
-  accent-color: #e77c91;
+  appearance: none;
+  -webkit-appearance: none;
+  width: 3.2%;
+  height: 3.2%;
+  margin: 0;
+  padding: 0;
+  border: 1px solid #444;
+  border-radius: 4px;
+  background: rgba(255,255,255,.7);
+  cursor: pointer;
 }
-.h1 { left: 73%; top: 70%; }
-.h2 { left: 83%; top: 70%; }
-.h3 { left: 92%; top: 70%; }
 
+.heart:checked {
+  background: #e77c91;
+  border: 2px solid #9e4056;
+  box-shadow: inset 0 0 0 2px white;
+}
+
+.h1 { left: 75.5%; top: 69.8%; }
+.h2 { left: 83.5%; top: 69.8%; }
+.h3 { left: 91.5%; top: 69.8%; }
+
+/* Lore points */
 .lp {
   position: absolute;
   left: 8%;
-  top: 97%;
+  top: 95.8%;
   width: 84%;
+  height: 20px;
+  margin: 0;
+  accent-color: #7951a1;
+  cursor: pointer;
 }
 
+/* Roller */
 .roller {
   max-width: 700px;
   margin: 20px auto;
@@ -107,6 +187,7 @@ button {
   color: white;
   font-size: 20px;
   font-weight: bold;
+  cursor: pointer;
 }
 
 #history {
@@ -120,9 +201,9 @@ button {
 
 <div class="sheet">
 
-<input class="field craft" data-save="craft" placeholder="">
+<input class="field craft" data-save="craft">
 
-<textarea class="field name" data-save="name"></textarea>
+<input class="field name" data-save="name" placeholder="">
 
 <input class="field magick" data-save="magick">
 <input class="field skill" data-save="skill">
@@ -142,7 +223,9 @@ button {
 <input class="heart h2" type="checkbox" data-save="heart2">
 <input class="heart h3" type="checkbox" data-save="heart3">
 
-<input class="lp" type="range" min="-14" max="14" value="0" data-save="lore">
+<input class="lp" type="range"
+       min="-14" max="14" value="0"
+       data-save="lore">
 
 </div>
 
@@ -174,6 +257,7 @@ fields.forEach(field => {
 
 function save(event) {
   const field = event.target;
+
   const value = field.type === "checkbox"
     ? field.checked
     : field.value;
@@ -190,7 +274,8 @@ let rolls = JSON.parse(
 
 function showHistory() {
   document.getElementById("history").textContent =
-    "Recent rolls: " + rolls.slice(-10).reverse().join(" | ");
+    "Recent rolls: " +
+    rolls.slice(-10).reverse().join(" | ");
 }
 
 function roll() {
@@ -201,7 +286,11 @@ function roll() {
   rolls.push(number);
   rolls = rolls.slice(-50);
 
-  localStorage.setItem("d14_history", JSON.stringify(rolls));
+  localStorage.setItem(
+    "d14_history",
+    JSON.stringify(rolls)
+  );
+
   showHistory();
 }
 
