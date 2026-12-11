@@ -49,16 +49,16 @@ body {
 /* Character information */
 .craft {
   left: 2%;
-  top: 17.5%;
+  top: 18.6%;
   width: 31%;
-  height: 4%;
+  height: 2.8%;
 }
 
 .name {
-  left: 39%;
-  top: 12%;
-  width: 33%;
-  height: 3.8%;
+  left: 42%;
+  top: 13.1%;
+  width: 27%;
+  height: 3.5%;
 }
 
 .magick {
@@ -96,7 +96,7 @@ body {
   height: 23%;
 }
 
-/* Buff checkboxes */
+/* Buff selectors */
 .buff {
   position: absolute;
   appearance: none;
@@ -117,14 +117,15 @@ body {
   box-shadow: inset 0 0 0 2px white;
 }
 
-.b1 { left: 73.4%; top: 36.2%; }
-.b2 { left: 70.6%; top: 42.6%; }
-.b3 { left: 68.5%; top: 47.8%; }
-.b4 { left: 70%; top: 53.1%; }
-.b5 { left: 73%; top: 58.2%; }
-.b6 { left: 75.5%; top: 63.5%; }
+/* Individually adjusted to the printed circles */
+.b1 { left: 72.5%; top: 32.8%; }
+.b2 { left: 70%; top: 38.5%; }
+.b3 { left: 68.3%; top: 43.9%; }
+.b4 { left: 68.4%; top: 49.6%; }
+.b5 { left: 70%; top: 54.7%; }
+.b6 { left: 75.2%; top: 60%; }
 
-/* Zelda-style hearts */
+/* Health hearts */
 .health-heart {
   position: absolute;
   width: 6.5%;
@@ -135,12 +136,14 @@ body {
   background: transparent;
   cursor: pointer;
   z-index: 2;
+  display: grid;
+  place-items: center;
 }
 
 .health-heart svg {
   display: block;
-  width: 100%;
-  height: 100%;
+  width: 62%;
+  height: 62%;
 }
 
 .health-heart:focus-visible {
@@ -148,17 +151,16 @@ body {
   border-radius: 5px;
 }
 
-/* Heart positions */
-.h1 { left: 70.75%; top: 68.6%; }
-.h2 { left: 78.75%; top: 68.6%; }
-.h3 { left: 86.75%; top: 68.6%; }
+.h1 { left: 70.5%; top: 68.7%; }
+.h2 { left: 78.5%; top: 68.7%; }
+.h3 { left: 86.5%; top: 68.7%; }
 
 /* Lore Points */
 .lp-track {
   position: absolute;
-  left: 8%;
-  top: 95.3%;
-  width: 84%;
+  left: 11.5%;
+  top: 95.8%;
+  width: 77.5%;
   height: 28px;
   display: grid;
   grid-template-columns: repeat(29, 1fr);
@@ -216,19 +218,26 @@ body {
   color: #7951a1;
 }
 
-.roll-button {
-  padding: 14px 45px;
+.roll-button, .unlock-button {
+  padding: 14px 30px;
   border: 0;
   border-radius: 10px;
   background: #7951a1;
   color: white;
-  font-size: 20px;
+  font-size: 18px;
   font-weight: bold;
   cursor: pointer;
 }
 
-#history {
-  margin-top: 15px;
+.unlock-button {
+  margin-top: 12px;
+  padding: 10px 18px;
+  font-size: 14px;
+  background: #527c3c;
+}
+
+#inventoryStatus, #history {
+  margin-top: 12px;
   font-size: 13px;
 }
 </style>
@@ -246,7 +255,8 @@ body {
 <input class="field combat" data-save="combat">
 
 <textarea class="field quest" data-save="quest"></textarea>
-<textarea class="field items" data-save="items"></textarea>
+<textarea class="field items" id="items" data-save="items"
+  placeholder="Item 1&#10;Item 2&#10;Item 3"></textarea>
 
 <input class="buff b1" type="checkbox" data-save="buff1">
 <input class="buff b2" type="checkbox" data-save="buff2">
@@ -255,12 +265,10 @@ body {
 <input class="buff b5" type="checkbox" data-save="buff5">
 <input class="buff b6" type="checkbox" data-save="buff6">
 
-<!-- Interactive hearts -->
 <button class="health-heart h1" type="button" data-heart="1"></button>
 <button class="health-heart h2" type="button" data-heart="2"></button>
 <button class="health-heart h3" type="button" data-heart="3"></button>
 
-<!-- Lore Points track -->
 <div class="lp-track" id="lpTrack"></div>
 
 </div>
@@ -269,11 +277,17 @@ body {
   <h2>D14 ROLLER</h2>
   <div class="result" id="result">D14</div>
   <button class="roll-button" onclick="roll()">ROLL</button>
+
+  <div id="inventoryStatus"></div>
+  <button class="unlock-button" id="unlockButton" type="button">
+    Unlock 4th Item Slot
+  </button>
+
   <div id="history">Roll history will appear here.</div>
 </div>
 
 <script>
-/* Save character fields */
+/* Save and restore character fields */
 const fields = document.querySelectorAll("[data-save]");
 
 fields.forEach(field => {
@@ -295,65 +309,58 @@ fields.forEach(field => {
 function save(event) {
   const field = event.target;
 
-  const value = field.type === "checkbox"
-    ? field.checked
-    : field.value;
-
   localStorage.setItem(
     "d14_" + field.dataset.save,
-    value
+    field.type === "checkbox" ? field.checked : field.value
   );
 }
+
+/* Maximum three active buffs */
+const buffs = [...document.querySelectorAll(".buff")];
+
+/* Keep the first three saved selections if older data has more */
+let activeBuffs = 0;
+
+buffs.forEach(buff => {
+  if (buff.checked) {
+    activeBuffs++;
+
+    if (activeBuffs > 3) {
+      buff.checked = false;
+      localStorage.setItem("d14_" + buff.dataset.save, "false");
+    }
+  }
+});
+
+buffs.forEach(buff => {
+  buff.addEventListener("change", () => {
+    const selected = buffs.filter(item => item.checked);
+
+    if (selected.length > 3) {
+      buff.checked = false;
+      localStorage.setItem("d14_" + buff.dataset.save, "false");
+    }
+  });
+});
 
 /* Zelda-style segmented hearts */
 function updateHeart(button, level) {
   const id = button.dataset.heart;
-  const width = level * 6;
+  const fillWidth = level * 6;
 
   button.innerHTML = `
     <svg viewBox="0 0 24 24" aria-hidden="true">
       <defs>
         <clipPath id="heartClip${id}">
-          <path d="M12 21.35
-            L10.55 20.03
-            C5.4 15.36 2 12.28 2 8.5
-            C2 5.42 4.42 3 7.5 3
-            C9.24 3 10.91 3.81 12 5.09
-            C13.09 3.81 14.76 3 16.5 3
-            C19.58 3 22 5.42 22 8.5
-            C22 12.28 18.6 15.36 13.45 20.04 Z"/>
+          <path d="M12 21.35 L10.55 20.03 C5.4 15.36 2 12.28 2 8.5 C2 5.42 4.42 3 7.5 3 C9.24 3 10.91 3.81 12 5.09 C13.09 3.81 14.76 3 16.5 3 C19.58 3 22 5.42 22 8.5 C22 12.28 18.6 15.36 13.45 20.04 Z"/>
         </clipPath>
       </defs>
-
-      <path d="M12 21.35
-        L10.55 20.03
-        C5.4 15.36 2 12.28 2 8.5
-        C2 5.42 4.42 3 7.5 3
-        C9.24 3 10.91 3.81 12 5.09
-        C13.09 3.81 14.76 3 16.5 3
-        C19.58 3 22 5.42 22 8.5
-        C22 12.28 18.6 15.36 13.45 20.04 Z"
-        fill="#fff"
-        clip-path="url(#heartClip${id})"/>
-
-      <rect x="0" y="0"
-        width="${width}"
-        height="24"
-        fill="#ed4565"
-        clip-path="url(#heartClip${id})"/>
-
-      <path d="M12 21.35
-        L10.55 20.03
-        C5.4 15.36 2 12.28 2 8.5
-        C2 5.42 4.42 3 7.5 3
-        C9.24 3 10.91 3.81 12 5.09
-        C13.09 3.81 14.76 3 16.5 3
-        C19.58 3 22 5.42 22 8.5
-        C22 12.28 18.6 15.36 13.45 20.04 Z"
-        fill="none"
-        stroke="#663b48"
-        stroke-width="1.4"
-        stroke-linejoin="round"/>
+      <path d="M12 21.35 L10.55 20.03 C5.4 15.36 2 12.28 2 8.5 C2 5.42 4.42 3 7.5 3 C9.24 3 10.91 3.81 12 5.09 C13.09 3.81 14.76 3 16.5 3 C19.58 3 22 5.42 22 8.5 C22 12.28 18.6 15.36 13.45 20.04 Z"
+        fill="#fff" clip-path="url(#heartClip${id})"/>
+      <rect x="0" y="0" width="${fillWidth}" height="24"
+        fill="#ed4565" clip-path="url(#heartClip${id})"/>
+      <path d="M12 21.35 L10.55 20.03 C5.4 15.36 2 12.28 2 8.5 C2 5.42 4.42 3 7.5 3 C9.24 3 10.91 3.81 12 5.09 C13.09 3.81 14.76 3 16.5 3 C19.58 3 22 5.42 22 8.5 C22 12.28 18.6 15.36 13.45 20.04 Z"
+        fill="none" stroke="#663b48" stroke-width="1.4"/>
     </svg>`;
 
   button.setAttribute(
@@ -372,29 +379,23 @@ document.querySelectorAll(".health-heart").forEach(button => {
     : oldSaved === "true" ? 4 : 0;
 
   level = Math.max(0, Math.min(4, level));
-
   updateHeart(button, level);
 
   button.addEventListener("click", () => {
     level = (level + 1) % 5;
-
     localStorage.setItem("d14_health_" + id, level);
     updateHeart(button, level);
   });
 });
 
-/* Lore Points: -14 to +14 */
+/* Lore Points: -14 through +14 */
 const lpTrack = document.getElementById("lpTrack");
 
-let lorePoints = Number(
-  localStorage.getItem("d14_lore") ?? 0
-);
-
+let lorePoints = Number(localStorage.getItem("d14_lore") ?? 0);
 lorePoints = Math.max(-14, Math.min(14, lorePoints));
 
 for (let value = -14; value <= 14; value++) {
   const point = document.createElement("button");
-
   point.type = "button";
   point.className = "lp-point";
   point.dataset.value = value;
@@ -412,7 +413,6 @@ for (let value = -14; value <= 14; value++) {
 function updateLoreTrack() {
   document.querySelectorAll(".lp-point").forEach(point => {
     const selected = Number(point.dataset.value) === lorePoints;
-
     point.classList.toggle("selected", selected);
     point.setAttribute("aria-pressed", selected);
   });
@@ -420,30 +420,77 @@ function updateLoreTrack() {
 
 updateLoreTrack();
 
+/* Inventory: 3 starting slots, 4 maximum */
+const itemsField = document.getElementById("items");
+const unlockButton = document.getElementById("unlockButton");
+const inventoryStatus = document.getElementById("inventoryStatus");
+
+let fourthSlotUnlocked =
+  localStorage.getItem("d14_fourth_item_slot") === "true";
+
+function itemLines() {
+  return itemsField.value
+    .split("\n")
+    .map(item => item.trim())
+    .filter(item => item.length > 0);
+}
+
+function updateInventory() {
+  const maxItems = fourthSlotUnlocked ? 4 : 3;
+  const entries = itemLines();
+
+  if (entries.length > maxItems) {
+    itemsField.value = entries.slice(0, maxItems).join("\n");
+    localStorage.setItem("d14_items", itemsField.value);
+  }
+
+  inventoryStatus.textContent =
+    `Inventory: ${itemLines().length} / ${maxItems} items`;
+
+  unlockButton.textContent = fourthSlotUnlocked
+    ? "4th Item Slot Unlocked"
+    : "Unlock 4th Item Slot";
+
+  unlockButton.disabled = fourthSlotUnlocked;
+  unlockButton.style.opacity = fourthSlotUnlocked ? ".6" : "1";
+}
+
+itemsField.addEventListener("input", () => {
+  const maxItems = fourthSlotUnlocked ? 4 : 3;
+  const entries = itemLines();
+
+  if (entries.length > maxItems) {
+    itemsField.value = entries.slice(0, maxItems).join("\n");
+  }
+
+  localStorage.setItem("d14_items", itemsField.value);
+  updateInventory();
+});
+
+unlockButton.addEventListener("click", () => {
+  fourthSlotUnlocked = true;
+  localStorage.setItem("d14_fourth_item_slot", "true");
+  updateInventory();
+});
+
+updateInventory();
+
 /* Dice roller */
-let rolls = JSON.parse(
-  localStorage.getItem("d14_history") || "[]"
-);
+let rolls = JSON.parse(localStorage.getItem("d14_history") || "[]");
 
 function showHistory() {
   document.getElementById("history").textContent =
-    "Recent rolls: " +
-    rolls.slice(-10).reverse().join(" | ");
+    "Recent rolls: " + rolls.slice(-10).reverse().join(" | ");
 }
 
 function roll() {
   const number = Math.floor(Math.random() * 14) + 1;
-
   document.getElementById("result").textContent = number;
 
   rolls.push(number);
   rolls = rolls.slice(-50);
 
-  localStorage.setItem(
-    "d14_history",
-    JSON.stringify(rolls)
-  );
-
+  localStorage.setItem("d14_history", JSON.stringify(rolls));
   showHistory();
 }
 
