@@ -8,7 +8,9 @@
 <title>Wizard City D14</title>
 
 <style>
-* { box-sizing: border-box; }
+* {
+  box-sizing: border-box;
+}
 
 body {
   margin: 0;
@@ -25,6 +27,8 @@ body {
   aspect-ratio: 3 / 4;
   background: url("CharacterSheet%20(1).png") center / 100% 100% no-repeat;
 }
+
+/* CHARACTER FIELDS */
 
 .field {
   position: absolute;
@@ -46,7 +50,6 @@ body {
   outline: 1px solid rgba(80,80,80,.4);
 }
 
-/* Character information */
 .craft {
   left: 2%;
   top: 18.6%;
@@ -55,81 +58,106 @@ body {
 }
 
 .name {
-  left: 42%;
-  top: 13.1%;
-  width: 27%;
-  height: 3.5%;
+  left: 35%;
+  top: 11.5%;
+  width: 32%;
+  height: 7%;
 }
 
 .magick {
-  left: 46%;
-  top: 36.5%;
-  width: 17%;
-  height: 3.5%;
+  left: 39%;
+  top: 35.5%;
+  width: 23%;
+  height: 4%;
 }
 
 .skill {
-  left: 46%;
-  top: 43.7%;
-  width: 17%;
-  height: 3.5%;
+  left: 39%;
+  top: 42.8%;
+  width: 23%;
+  height: 4%;
 }
 
 .combat {
-  left: 46%;
-  top: 50.5%;
-  width: 17%;
-  height: 3.5%;
+  left: 39%;
+  top: 50%;
+  width: 23%;
+  height: 4%;
 }
 
 .quest {
   left: 3%;
-  top: 63%;
+  top: 60%;
   width: 30%;
   height: 29%;
 }
 
-/* Items writing area */
 .items {
   left: 37.5%;
-  top: 72%;
+  top: 65%;
   width: 27%;
-  height: 17%;
+  height: 23%;
   line-height: 2;
   font-size: clamp(10px, 1.7vw, 13px);
   padding: 5px 7px;
 }
 
-/* Buff selectors */
+/* BUFFS: SMALL DOTS WITH LARGER TOUCH AREAS */
+
 .buff {
   position: absolute;
   appearance: none;
   -webkit-appearance: none;
-  width: 3.2%;
-  height: 3.2%;
+  width: 4.5%;
+  height: 4.5%;
   margin: 0;
   padding: 0;
-  border: 1px solid #333;
-  border-radius: 50%;
-  background: rgba(255,255,255,.65);
+  border: 0;
+  background: transparent;
   cursor: pointer;
+  display: grid;
+  place-items: center;
 }
 
-.buff:checked {
+.buff::after {
+  content: "";
+  display: block;
+  width: 34%;
+  height: 34%;
+  border-radius: 50%;
+  background: transparent;
+  border: 1px solid transparent;
+}
+
+.buff:checked::after {
   background: #75a94d;
-  border: 2px solid #365d25;
-  box-shadow: inset 0 0 0 2px white;
+  border: 1px solid #365d25;
+  box-shadow: 0 0 0 1px white;
 }
 
-/* Individual buff positions */
-.b1 { left: 72.7%; top: 32.7%; }
-.b2 { left: 70.0%; top: 38.5%; }
-.b3 { left: 68.3%; top: 43.8%; }
-.b4 { left: 68.4%; top: 49.6%; }
-.b5 { left: 69.9%; top: 54.8%; }
-.b6 { left: 75.2%; top: 60.2%; }
+/* Centers aligned to original printed buff circles */
 
-/* Hearts */
+.b1 { left: 69.25%; top: 30.85%; }
+.b2 { left: 66.65%; top: 36.15%; }
+.b3 { left: 64.95%; top: 41.45%; }
+.b4 { left: 64.95%; top: 46.75%; }
+.b5 { left: 66.85%; top: 52.05%; }
+.b6 { left: 70.45%; top: 57.35%; }
+
+/* REMOVE PRINTED HEARTS ONLY */
+
+.printed-heart-cover {
+  position: absolute;
+  left: 67.1%;
+  top: 65.8%;
+  width: 24.5%;
+  height: 5.6%;
+  background: #fff;
+  z-index: 1;
+}
+
+/* DIGITAL HEARTS */
+
 .health-heart {
   position: absolute;
   width: 6.5%;
@@ -146,8 +174,8 @@ body {
 
 .health-heart svg {
   display: block;
-  width: 90%;
-  height: 90%;
+  width: 100%;
+  height: 100%;
 }
 
 .health-heart:focus-visible {
@@ -155,20 +183,22 @@ body {
   border-radius: 5px;
 }
 
-.h1 { left: 70.5%; top: 68.7%; }
-.h2 { left: 78.5%; top: 68.7%; }
-.h3 { left: 86.5%; top: 68.7%; }
+.h1 { left: 68.5%; top: 65.8%; }
+.h2 { left: 77.5%; top: 65.8%; }
+.h3 { left: 86.5%; top: 65.8%; }
 
-/* Lore Points */
+/* LORE POINTS */
+
 .lp-track {
   position: absolute;
-  left: 9.4%;
-  top: 95.8%;
-  width: 81.2%;
-  height: 3%;
+  left: 10.5%;
+  top: 92.4%;
+  width: 76.5%;
+  height: 2.5%;
   display: grid;
   grid-template-columns: repeat(29, 1fr);
   align-items: center;
+  z-index: 3;
 }
 
 .lp-point {
@@ -179,7 +209,6 @@ body {
   margin: 0;
   padding: 0;
   border: 0;
-  border-radius: 50%;
   background: transparent;
   cursor: pointer;
 }
@@ -188,27 +217,27 @@ body {
   content: "";
   position: absolute;
   width: 55%;
-  aspect-ratio: 1;
+  height: 65%;
   left: 50%;
   top: 50%;
   transform: translate(-50%, -50%);
   border-radius: 50%;
   background: transparent;
-  border: 2px solid transparent;
+  border: 1px solid transparent;
 }
 
 .lp-point.selected::after {
   background: #7951a1;
-  border: 2px solid white;
-  box-shadow: 0 0 0 2px #7951a1;
+  border: 1px solid white;
+  box-shadow: 0 0 0 1px #7951a1;
 }
 
 .lp-point:focus-visible {
-  outline: 2px solid #7951a1;
-  border-radius: 50%;
+  outline: 1px solid #7951a1;
 }
 
-/* Roller */
+/* ROLLER */
+
 .roller {
   max-width: 700px;
   margin: 20px auto;
@@ -227,7 +256,8 @@ body {
   color: #7951a1;
 }
 
-.roll-button, .unlock-button {
+.roll-button,
+.unlock-button {
   padding: 14px 30px;
   border: 0;
   border-radius: 10px;
@@ -250,7 +280,8 @@ body {
   cursor: default;
 }
 
-#inventoryStatus, #history {
+#inventoryStatus,
+#history {
   margin-top: 12px;
   font-size: 13px;
 }
@@ -262,7 +293,7 @@ body {
 <div class="sheet">
 
   <input class="field craft" data-save="craft" aria-label="Craft">
-  <input class="field name" data-save="name" aria-label="Character name">
+  <input class="field name" data-save="name" aria-label="Name">
 
   <input class="field magick" data-save="magick" aria-label="Magick">
   <input class="field skill" data-save="skill" aria-label="Skill">
@@ -274,7 +305,7 @@ body {
     class="field items"
     id="items"
     data-save="items"
-    aria-label="Inventory items"
+    aria-label="Items"
     placeholder="Item 1&#10;Item 2&#10;Item 3"
   ></textarea>
 
@@ -285,11 +316,13 @@ body {
   <input class="buff b5" type="checkbox" data-save="buff5" aria-label="Charisma">
   <input class="buff b6" type="checkbox" data-save="buff6" aria-label="Wisdom">
 
+  <div class="printed-heart-cover"></div>
+
   <button class="health-heart h1" type="button" data-heart="1"></button>
   <button class="health-heart h2" type="button" data-heart="2"></button>
   <button class="health-heart h3" type="button" data-heart="3"></button>
 
-  <div class="lp-track" id="lpTrack" aria-label="Lore Points"></div>
+  <div class="lp-track" id="lpTrack"></div>
 
 </div>
 
@@ -299,15 +332,18 @@ body {
   <button class="roll-button" type="button" onclick="roll()">ROLL</button>
 
   <div id="inventoryStatus"></div>
+
   <button class="unlock-button" id="unlockButton" type="button">
     Unlock 4th Item Slot
   </button>
 
-  <div id="history" aria-live="polite">Roll history will appear here.</div>
+  <div id="history">Roll history will appear here.</div>
 </div>
 
 <script>
-/* Save and restore character fields */
+
+/* SAVE AND RESTORE CHARACTER FIELDS */
+
 const fields = document.querySelectorAll("[data-save]");
 
 fields.forEach(field => {
@@ -335,7 +371,8 @@ function save(event) {
   );
 }
 
-/* Maximum three active buffs */
+/* MAXIMUM THREE ACTIVE BUFFS */
+
 const buffs = [...document.querySelectorAll(".buff")];
 
 let activeCount = 0;
@@ -346,10 +383,7 @@ buffs.forEach(buff => {
 
     if (activeCount > 3) {
       buff.checked = false;
-      localStorage.setItem(
-        "d14_" + buff.dataset.save,
-        "false"
-      );
+      localStorage.setItem("d14_" + buff.dataset.save, "false");
     }
   }
 });
@@ -360,36 +394,73 @@ buffs.forEach(buff => {
 
     if (selected.length > 3) {
       buff.checked = false;
-      localStorage.setItem(
-        "d14_" + buff.dataset.save,
-        "false"
-      );
+      localStorage.setItem("d14_" + buff.dataset.save, "false");
     }
   });
 });
 
-/* Segmented hearts */
+/* FOUR-QUARTER ZELDA-STYLE HEARTS */
+
 function updateHeart(button, level) {
   const id = button.dataset.heart;
-  const fillWidth = level * 6;
+
+  const heartPath = `
+    M12 21.35
+    L10.55 20.03
+    C5.4 15.36 2 12.28 2 8.5
+    C2 5.42 4.42 3 7.5 3
+    C9.24 3 10.91 3.81 12 5.09
+    C13.09 3.81 14.76 3 16.5 3
+    C19.58 3 22 5.42 22 8.5
+    C22 12.28 18.6 15.36 13.45 20.04 Z
+  `;
+
+  const quarters = [
+    { x: 0, y: 0 },
+    { x: 12, y: 0 },
+    { x: 12, y: 12 },
+    { x: 0, y: 12 }
+  ];
+
+  const fills = quarters.map((q, i) => `
+    <rect
+      x="${q.x}"
+      y="${q.y}"
+      width="12"
+      height="12"
+      fill="${i < level ? '#ed4565' : '#ffffff'}"
+      clip-path="url(#heartClip${id})"
+    />
+  `).join("");
 
   button.innerHTML = `
     <svg viewBox="0 0 24 24" aria-hidden="true">
       <defs>
         <clipPath id="heartClip${id}">
-          <path d="M12 21.35 L10.55 20.03 C5.4 15.36 2 12.28 2 8.5 C2 5.42 4.42 3 7.5 3 C9.24 3 10.91 3.81 12 5.09 C13.09 3.81 14.76 3 16.5 3 C19.58 3 22 5.42 22 8.5 C22 12.28 18.6 15.36 13.45 20.04 Z"/>
+          <path d="${heartPath}"/>
         </clipPath>
       </defs>
 
-      <path d="M12 21.35 L10.55 20.03 C5.4 15.36 2 12.28 2 8.5 C2 5.42 4.42 3 7.5 3 C9.24 3 10.91 3.81 12 5.09 C13.09 3.81 14.76 3 16.5 3 C19.58 3 22 5.42 22 8.5 C22 12.28 18.6 15.36 13.45 20.04 Z"
-        fill="#fff" clip-path="url(#heartClip${id})"/>
+      ${fills}
 
-      <rect x="0" y="0" width="${fillWidth}" height="24"
-        fill="#ed4565" clip-path="url(#heartClip${id})"/>
+      <g
+        clip-path="url(#heartClip${id})"
+        stroke="#663b48"
+        stroke-width="0.8"
+        fill="none"
+      >
+        <path d="M12 3 V21"/>
+        <path d="M2 12 H22"/>
+      </g>
 
-      <path d="M12 21.35 L10.55 20.03 C5.4 15.36 2 12.28 2 8.5 C2 5.42 4.42 3 7.5 3 C9.24 3 10.91 3.81 12 5.09 C13.09 3.81 14.76 3 16.5 3 C19.58 3 22 5.42 22 8.5 C22 12.28 18.6 15.36 13.45 20.04 Z"
-        fill="none" stroke="#663b48" stroke-width="1.4"/>
-    </svg>`;
+      <path
+        d="${heartPath}"
+        fill="none"
+        stroke="#663b48"
+        stroke-width="1.4"
+      />
+    </svg>
+  `;
 
   button.setAttribute(
     "aria-label",
@@ -409,16 +480,20 @@ document.querySelectorAll(".health-heart").forEach(button => {
   if (!Number.isFinite(level)) level = 0;
 
   level = Math.max(0, Math.min(4, Math.floor(level)));
+
   updateHeart(button, level);
 
   button.addEventListener("click", () => {
     level = (level + 1) % 5;
+
     localStorage.setItem("d14_health_" + id, level);
+
     updateHeart(button, level);
   });
 });
 
-/* Lore Points: -14 to +14 */
+/* LORE POINTS: -14 TO +14 */
+
 const lpTrack = document.getElementById("lpTrack");
 
 let lorePoints = Number(localStorage.getItem("d14_lore") ?? 0);
@@ -455,7 +530,8 @@ function updateLoreTrack() {
 
 updateLoreTrack();
 
-/* Inventory: 3 starting items, 4 maximum */
+/* INVENTORY: THREE STARTING ITEMS, FOURTH SLOT UNLOCKABLE */
+
 const itemsField = document.getElementById("items");
 const unlockButton = document.getElementById("unlockButton");
 const inventoryStatus = document.getElementById("inventoryStatus");
@@ -509,7 +585,8 @@ unlockButton.addEventListener("click", () => {
 
 updateInventory();
 
-/* Dice roller with protected history loading */
+/* D14 ROLLER AND PROTECTED HISTORY */
+
 let rolls = [];
 
 try {
@@ -550,6 +627,7 @@ function roll() {
 }
 
 showHistory();
+
 </script>
 
 </body>
