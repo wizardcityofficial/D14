@@ -124,32 +124,36 @@ body {
 .b5 { left: 73%; top: 58.2%; }
 .b6 { left: 75.5%; top: 63.5%; }
 
-/* Hearts */
-.heart {
+/* Zelda-style hearts */
+.health-heart {
   position: absolute;
-  appearance: none;
-  -webkit-appearance: none;
-  width: 3.2%;
-  height: 3.2%;
-  margin: 0;
+  width: 6.5%;
+  height: 5.5%;
   padding: 0;
-  border: 1px solid #444;
-  border-radius: 4px;
-  background: rgba(255,255,255,.7);
+  margin: 0;
+  border: 0;
+  background: transparent;
   cursor: pointer;
+  z-index: 2;
 }
 
-.heart:checked {
-  background: #e77c91;
-  border: 2px solid #9e4056;
-  box-shadow: inset 0 0 0 2px white;
+.health-heart svg {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
-.h1 { left: 75.5%; top: 69.8%; }
-.h2 { left: 83.5%; top: 69.8%; }
-.h3 { left: 91.5%; top: 69.8%; }
+.health-heart:focus-visible {
+  outline: 2px solid #7951a1;
+  border-radius: 5px;
+}
 
-/* Lore Points track */
+/* Heart positions */
+.h1 { left: 70.75%; top: 68.6%; }
+.h2 { left: 78.75%; top: 68.6%; }
+.h3 { left: 86.75%; top: 68.6%; }
+
+/* Lore Points */
 .lp-track {
   position: absolute;
   left: 8%;
@@ -191,11 +195,6 @@ body {
   background: #7951a1;
   border: 2px solid white;
   box-shadow: 0 0 0 2px #7951a1;
-}
-
-.lp-point:focus-visible {
-  outline: 2px solid #7951a1;
-  outline-offset: -2px;
 }
 
 /* Roller */
@@ -256,19 +255,21 @@ body {
 <input class="buff b5" type="checkbox" data-save="buff5">
 <input class="buff b6" type="checkbox" data-save="buff6">
 
-<input class="heart h1" type="checkbox" data-save="heart1">
-<input class="heart h2" type="checkbox" data-save="heart2">
-<input class="heart h3" type="checkbox" data-save="heart3">
+<!-- Interactive hearts -->
+<button class="health-heart h1" type="button" data-heart="1"></button>
+<button class="health-heart h2" type="button" data-heart="2"></button>
+<button class="health-heart h3" type="button" data-heart="3"></button>
 
-<div class="lp-track" id="lpTrack" aria-label="Lore Points"></div>
+<!-- Lore Points track -->
+<div class="lp-track" id="lpTrack"></div>
 
 </div>
 
 <div class="roller">
-<h2>D14 ROLLER</h2>
-<div class="result" id="result">D14</div>
-<button class="roll-button" onclick="roll()">ROLL</button>
-<div id="history">Roll history will appear here.</div>
+  <h2>D14 ROLLER</h2>
+  <div class="result" id="result">D14</div>
+  <button class="roll-button" onclick="roll()">ROLL</button>
+  <div id="history">Roll history will appear here.</div>
 </div>
 
 <script>
@@ -304,7 +305,85 @@ function save(event) {
   );
 }
 
-/* Lore Points: -14 through +14 */
+/* Zelda-style segmented hearts */
+function updateHeart(button, level) {
+  const id = button.dataset.heart;
+  const width = level * 6;
+
+  button.innerHTML = `
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <defs>
+        <clipPath id="heartClip${id}">
+          <path d="M12 21.35
+            L10.55 20.03
+            C5.4 15.36 2 12.28 2 8.5
+            C2 5.42 4.42 3 7.5 3
+            C9.24 3 10.91 3.81 12 5.09
+            C13.09 3.81 14.76 3 16.5 3
+            C19.58 3 22 5.42 22 8.5
+            C22 12.28 18.6 15.36 13.45 20.04 Z"/>
+        </clipPath>
+      </defs>
+
+      <path d="M12 21.35
+        L10.55 20.03
+        C5.4 15.36 2 12.28 2 8.5
+        C2 5.42 4.42 3 7.5 3
+        C9.24 3 10.91 3.81 12 5.09
+        C13.09 3.81 14.76 3 16.5 3
+        C19.58 3 22 5.42 22 8.5
+        C22 12.28 18.6 15.36 13.45 20.04 Z"
+        fill="#fff"
+        clip-path="url(#heartClip${id})"/>
+
+      <rect x="0" y="0"
+        width="${width}"
+        height="24"
+        fill="#ed4565"
+        clip-path="url(#heartClip${id})"/>
+
+      <path d="M12 21.35
+        L10.55 20.03
+        C5.4 15.36 2 12.28 2 8.5
+        C2 5.42 4.42 3 7.5 3
+        C9.24 3 10.91 3.81 12 5.09
+        C13.09 3.81 14.76 3 16.5 3
+        C19.58 3 22 5.42 22 8.5
+        C22 12.28 18.6 15.36 13.45 20.04 Z"
+        fill="none"
+        stroke="#663b48"
+        stroke-width="1.4"
+        stroke-linejoin="round"/>
+    </svg>`;
+
+  button.setAttribute(
+    "aria-label",
+    `Heart ${id}: ${level} of 4 quarters`
+  );
+}
+
+document.querySelectorAll(".health-heart").forEach(button => {
+  const id = button.dataset.heart;
+  const saved = localStorage.getItem("d14_health_" + id);
+  const oldSaved = localStorage.getItem("d14_heart" + id);
+
+  let level = saved !== null
+    ? Number(saved)
+    : oldSaved === "true" ? 4 : 0;
+
+  level = Math.max(0, Math.min(4, level));
+
+  updateHeart(button, level);
+
+  button.addEventListener("click", () => {
+    level = (level + 1) % 5;
+
+    localStorage.setItem("d14_health_" + id, level);
+    updateHeart(button, level);
+  });
+});
+
+/* Lore Points: -14 to +14 */
 const lpTrack = document.getElementById("lpTrack");
 
 let lorePoints = Number(
@@ -313,25 +392,21 @@ let lorePoints = Number(
 
 lorePoints = Math.max(-14, Math.min(14, lorePoints));
 
-function buildLoreTrack() {
-  for (let value = -14; value <= 14; value++) {
-    const point = document.createElement("button");
+for (let value = -14; value <= 14; value++) {
+  const point = document.createElement("button");
 
-    point.type = "button";
-    point.className = "lp-point";
-    point.dataset.value = value;
-    point.setAttribute("aria-label", value + " Lore Points");
+  point.type = "button";
+  point.className = "lp-point";
+  point.dataset.value = value;
+  point.setAttribute("aria-label", value + " Lore Points");
 
-    point.addEventListener("click", () => {
-      lorePoints = value;
-      localStorage.setItem("d14_lore", lorePoints);
-      updateLoreTrack();
-    });
+  point.addEventListener("click", () => {
+    lorePoints = value;
+    localStorage.setItem("d14_lore", lorePoints);
+    updateLoreTrack();
+  });
 
-    lpTrack.appendChild(point);
-  }
-
-  updateLoreTrack();
+  lpTrack.appendChild(point);
 }
 
 function updateLoreTrack() {
@@ -343,7 +418,7 @@ function updateLoreTrack() {
   });
 }
 
-buildLoreTrack();
+updateLoreTrack();
 
 /* Dice roller */
 let rolls = JSON.parse(
