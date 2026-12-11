@@ -42,8 +42,8 @@ body {
 }
 
 .field:focus {
-  background: rgba(255,255,255,.45);
-  outline: 1px solid rgba(80,80,80,.35);
+  background: rgba(255,255,255,.65);
+  outline: 1px solid rgba(80,80,80,.4);
 }
 
 /* Character information */
@@ -95,9 +95,9 @@ body {
   top: 72%;
   width: 27%;
   height: 17%;
-  line-height: 1.8;
+  line-height: 2;
   font-size: clamp(10px, 1.7vw, 13px);
-  padding: 5px;
+  padding: 5px 7px;
 }
 
 /* Buff selectors */
@@ -121,15 +121,15 @@ body {
   box-shadow: inset 0 0 0 2px white;
 }
 
-/* Individual printed-circle positions */
-.b1 { left: 73.4%; top: 33.4%; }
-.b2 { left: 70.7%; top: 39.1%; }
-.b3 { left: 69.0%; top: 44.5%; }
-.b4 { left: 69.0%; top: 50.2%; }
-.b5 { left: 70.5%; top: 55.5%; }
-.b6 { left: 76.0%; top: 61.0%; }
+/* Individual buff positions */
+.b1 { left: 72.7%; top: 32.7%; }
+.b2 { left: 70.0%; top: 38.5%; }
+.b3 { left: 68.3%; top: 43.8%; }
+.b4 { left: 68.4%; top: 49.6%; }
+.b5 { left: 69.9%; top: 54.8%; }
+.b6 { left: 75.2%; top: 60.2%; }
 
-/* Health hearts */
+/* Hearts */
 .health-heart {
   position: absolute;
   width: 6.5%;
@@ -146,8 +146,8 @@ body {
 
 .health-heart svg {
   display: block;
-  width: 78%;
-  height: 78%;
+  width: 90%;
+  height: 90%;
 }
 
 .health-heart:focus-visible {
@@ -162,10 +162,10 @@ body {
 /* Lore Points */
 .lp-track {
   position: absolute;
-  left: 12.1%;
-  top: 94.8%;
-  width: 76.7%;
-  height: 28px;
+  left: 9.4%;
+  top: 95.8%;
+  width: 81.2%;
+  height: 3%;
   display: grid;
   grid-template-columns: repeat(29, 1fr);
   align-items: center;
@@ -201,6 +201,11 @@ body {
   background: #7951a1;
   border: 2px solid white;
   box-shadow: 0 0 0 2px #7951a1;
+}
+
+.lp-point:focus-visible {
+  outline: 2px solid #7951a1;
+  border-radius: 50%;
 }
 
 /* Roller */
@@ -240,6 +245,11 @@ body {
   background: #527c3c;
 }
 
+.unlock-button:disabled {
+  opacity: .6;
+  cursor: default;
+}
+
 #inventoryStatus, #history {
   margin-top: 12px;
   font-size: 13px;
@@ -251,52 +261,53 @@ body {
 
 <div class="sheet">
 
-<input class="field craft" data-save="craft">
-<input class="field name" data-save="name">
+  <input class="field craft" data-save="craft" aria-label="Craft">
+  <input class="field name" data-save="name" aria-label="Character name">
 
-<input class="field magick" data-save="magick">
-<input class="field skill" data-save="skill">
-<input class="field combat" data-save="combat">
+  <input class="field magick" data-save="magick" aria-label="Magick">
+  <input class="field skill" data-save="skill" aria-label="Skill">
+  <input class="field combat" data-save="combat" aria-label="Combat">
 
-<textarea class="field quest" data-save="quest"></textarea>
+  <textarea class="field quest" data-save="quest" aria-label="Quest"></textarea>
 
-<textarea
-  class="field items"
-  id="items"
-  data-save="items"
-  placeholder="Item 1&#10;Item 2&#10;Item 3"
-></textarea>
+  <textarea
+    class="field items"
+    id="items"
+    data-save="items"
+    aria-label="Inventory items"
+    placeholder="Item 1&#10;Item 2&#10;Item 3"
+  ></textarea>
 
-<input class="buff b1" type="checkbox" data-save="buff1">
-<input class="buff b2" type="checkbox" data-save="buff2">
-<input class="buff b3" type="checkbox" data-save="buff3">
-<input class="buff b4" type="checkbox" data-save="buff4">
-<input class="buff b5" type="checkbox" data-save="buff5">
-<input class="buff b6" type="checkbox" data-save="buff6">
+  <input class="buff b1" type="checkbox" data-save="buff1" aria-label="Strength">
+  <input class="buff b2" type="checkbox" data-save="buff2" aria-label="Dexterity">
+  <input class="buff b3" type="checkbox" data-save="buff3" aria-label="Constitution">
+  <input class="buff b4" type="checkbox" data-save="buff4" aria-label="Intelligence">
+  <input class="buff b5" type="checkbox" data-save="buff5" aria-label="Charisma">
+  <input class="buff b6" type="checkbox" data-save="buff6" aria-label="Wisdom">
 
-<button class="health-heart h1" type="button" data-heart="1"></button>
-<button class="health-heart h2" type="button" data-heart="2"></button>
-<button class="health-heart h3" type="button" data-heart="3"></button>
+  <button class="health-heart h1" type="button" data-heart="1"></button>
+  <button class="health-heart h2" type="button" data-heart="2"></button>
+  <button class="health-heart h3" type="button" data-heart="3"></button>
 
-<div class="lp-track" id="lpTrack"></div>
+  <div class="lp-track" id="lpTrack" aria-label="Lore Points"></div>
 
 </div>
 
 <div class="roller">
   <h2>D14 ROLLER</h2>
-  <div class="result" id="result">D14</div>
-  <button class="roll-button" onclick="roll()">ROLL</button>
+  <div class="result" id="result" aria-live="polite">D14</div>
+  <button class="roll-button" type="button" onclick="roll()">ROLL</button>
 
   <div id="inventoryStatus"></div>
   <button class="unlock-button" id="unlockButton" type="button">
     Unlock 4th Item Slot
   </button>
 
-  <div id="history">Roll history will appear here.</div>
+  <div id="history" aria-live="polite">Roll history will appear here.</div>
 </div>
 
 <script>
-/* Character field saving */
+/* Save and restore character fields */
 const fields = document.querySelectorAll("[data-save]");
 
 fields.forEach(field => {
@@ -335,7 +346,10 @@ buffs.forEach(buff => {
 
     if (activeCount > 3) {
       buff.checked = false;
-      localStorage.setItem("d14_" + buff.dataset.save, "false");
+      localStorage.setItem(
+        "d14_" + buff.dataset.save,
+        "false"
+      );
     }
   }
 });
@@ -346,12 +360,15 @@ buffs.forEach(buff => {
 
     if (selected.length > 3) {
       buff.checked = false;
-      localStorage.setItem("d14_" + buff.dataset.save, "false");
+      localStorage.setItem(
+        "d14_" + buff.dataset.save,
+        "false"
+      );
     }
   });
 });
 
-/* Zelda-style segmented hearts */
+/* Segmented hearts */
 function updateHeart(button, level) {
   const id = button.dataset.heart;
   const fillWidth = level * 6;
@@ -389,7 +406,9 @@ document.querySelectorAll(".health-heart").forEach(button => {
     ? Number(saved)
     : oldSaved === "true" ? 4 : 0;
 
-  level = Math.max(0, Math.min(4, level));
+  if (!Number.isFinite(level)) level = 0;
+
+  level = Math.max(0, Math.min(4, Math.floor(level)));
   updateHeart(button, level);
 
   button.addEventListener("click", () => {
@@ -403,7 +422,10 @@ document.querySelectorAll(".health-heart").forEach(button => {
 const lpTrack = document.getElementById("lpTrack");
 
 let lorePoints = Number(localStorage.getItem("d14_lore") ?? 0);
-lorePoints = Math.max(-14, Math.min(14, lorePoints));
+
+if (!Number.isFinite(lorePoints)) lorePoints = 0;
+
+lorePoints = Math.max(-14, Math.min(14, Math.floor(lorePoints)));
 
 for (let value = -14; value <= 14; value++) {
   const point = document.createElement("button");
@@ -425,8 +447,9 @@ for (let value = -14; value <= 14; value++) {
 function updateLoreTrack() {
   document.querySelectorAll(".lp-point").forEach(point => {
     const selected = Number(point.dataset.value) === lorePoints;
+
     point.classList.toggle("selected", selected);
-    point.setAttribute("aria-pressed", selected);
+    point.setAttribute("aria-pressed", String(selected));
   });
 }
 
@@ -464,7 +487,6 @@ function updateInventory() {
     : "Unlock 4th Item Slot";
 
   unlockButton.disabled = fourthSlotUnlocked;
-  unlockButton.style.opacity = fourthSlotUnlocked ? ".6" : "1";
 }
 
 itemsField.addEventListener("input", () => {
@@ -487,12 +509,28 @@ unlockButton.addEventListener("click", () => {
 
 updateInventory();
 
-/* Dice roller */
-let rolls = JSON.parse(localStorage.getItem("d14_history") || "[]");
+/* Dice roller with protected history loading */
+let rolls = [];
+
+try {
+  const savedRolls = JSON.parse(
+    localStorage.getItem("d14_history") || "[]"
+  );
+
+  rolls = Array.isArray(savedRolls)
+    ? savedRolls.filter(
+        value => Number.isInteger(value) && value >= 1 && value <= 14
+      ).slice(-50)
+    : [];
+} catch {
+  rolls = [];
+}
 
 function showHistory() {
   document.getElementById("history").textContent =
-    "Recent rolls: " + rolls.slice(-10).reverse().join(" | ");
+    rolls.length
+      ? "Recent rolls: " + rolls.slice(-10).reverse().join(" | ")
+      : "Roll history will appear here.";
 }
 
 function roll() {
@@ -503,7 +541,11 @@ function roll() {
   rolls.push(number);
   rolls = rolls.slice(-50);
 
-  localStorage.setItem("d14_history", JSON.stringify(rolls));
+  localStorage.setItem(
+    "d14_history",
+    JSON.stringify(rolls)
+  );
+
   showHistory();
 }
 
