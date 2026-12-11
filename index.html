@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -148,16 +149,53 @@ body {
 .h2 { left: 83.5%; top: 69.8%; }
 .h3 { left: 91.5%; top: 69.8%; }
 
-/* Lore points */
-.lp {
+/* Lore Points track */
+.lp-track {
   position: absolute;
   left: 8%;
-  top: 95.8%;
+  top: 95.3%;
   width: 84%;
-  height: 20px;
+  height: 28px;
+  display: grid;
+  grid-template-columns: repeat(29, 1fr);
+  align-items: center;
+}
+
+.lp-point {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
   margin: 0;
-  accent-color: #7951a1;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
   cursor: pointer;
+}
+
+.lp-point::after {
+  content: "";
+  position: absolute;
+  width: 55%;
+  aspect-ratio: 1;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: transparent;
+  border: 2px solid transparent;
+}
+
+.lp-point.selected::after {
+  background: #7951a1;
+  border: 2px solid white;
+  box-shadow: 0 0 0 2px #7951a1;
+}
+
+.lp-point:focus-visible {
+  outline: 2px solid #7951a1;
+  outline-offset: -2px;
 }
 
 /* Roller */
@@ -179,7 +217,7 @@ body {
   color: #7951a1;
 }
 
-button {
+.roll-button {
   padding: 14px 45px;
   border: 0;
   border-radius: 10px;
@@ -202,8 +240,7 @@ button {
 <div class="sheet">
 
 <input class="field craft" data-save="craft">
-
-<input class="field name" data-save="name" placeholder="">
+<input class="field name" data-save="name">
 
 <input class="field magick" data-save="magick">
 <input class="field skill" data-save="skill">
@@ -223,20 +260,19 @@ button {
 <input class="heart h2" type="checkbox" data-save="heart2">
 <input class="heart h3" type="checkbox" data-save="heart3">
 
-<input class="lp" type="range"
-       min="-14" max="14" value="0"
-       data-save="lore">
+<div class="lp-track" id="lpTrack" aria-label="Lore Points"></div>
 
 </div>
 
 <div class="roller">
 <h2>D14 ROLLER</h2>
 <div class="result" id="result">D14</div>
-<button onclick="roll()">ROLL</button>
+<button class="roll-button" onclick="roll()">ROLL</button>
 <div id="history">Roll history will appear here.</div>
 </div>
 
 <script>
+/* Save character fields */
 const fields = document.querySelectorAll("[data-save]");
 
 fields.forEach(field => {
@@ -268,6 +304,48 @@ function save(event) {
   );
 }
 
+/* Lore Points: -14 through +14 */
+const lpTrack = document.getElementById("lpTrack");
+
+let lorePoints = Number(
+  localStorage.getItem("d14_lore") ?? 0
+);
+
+lorePoints = Math.max(-14, Math.min(14, lorePoints));
+
+function buildLoreTrack() {
+  for (let value = -14; value <= 14; value++) {
+    const point = document.createElement("button");
+
+    point.type = "button";
+    point.className = "lp-point";
+    point.dataset.value = value;
+    point.setAttribute("aria-label", value + " Lore Points");
+
+    point.addEventListener("click", () => {
+      lorePoints = value;
+      localStorage.setItem("d14_lore", lorePoints);
+      updateLoreTrack();
+    });
+
+    lpTrack.appendChild(point);
+  }
+
+  updateLoreTrack();
+}
+
+function updateLoreTrack() {
+  document.querySelectorAll(".lp-point").forEach(point => {
+    const selected = Number(point.dataset.value) === lorePoints;
+
+    point.classList.toggle("selected", selected);
+    point.setAttribute("aria-pressed", selected);
+  });
+}
+
+buildLoreTrack();
+
+/* Dice roller */
 let rolls = JSON.parse(
   localStorage.getItem("d14_history") || "[]"
 );
