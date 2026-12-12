@@ -4,50 +4,54 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#eeeae4">
 <title>Wizard City D14</title>
 
 <style>
-* {
-  box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
 body {
   margin: 0;
-  padding: 10px;
+  padding: 12px 8px 30px;
   background: #eeeae4;
+  color: #242019;
   font-family: Arial, sans-serif;
+}
+
+.app {
+  width: 100%;
+  max-width: 700px;
+  margin: 0 auto;
 }
 
 .sheet {
   position: relative;
   width: 100%;
-  max-width: 700px;
-  margin: auto;
   aspect-ratio: 3 / 4;
   background: url("CharacterSheet%20(1).png") center / 100% 100% no-repeat;
+  overflow: hidden;
 }
 
-/* CHARACTER FIELDS */
+/* Character fields */
 
 .field {
   position: absolute;
+  z-index: 2;
   border: 0;
-  border-radius: 2px;
-  background: transparent;
-  color: #17232c;
-  font-family: Arial, sans-serif;
-  font-size: clamp(9px, 1.8vw, 14px);
-  line-height: 1.35;
-  padding: 2px;
+  outline: 0;
   resize: none;
-  outline: none;
+  background: rgba(255,255,255,.10);
+  color: #211d18;
+  font-family: Georgia, serif;
+  font-size: clamp(10px, 2.1vw, 15px);
+  line-height: 1.25;
+  padding: 2px 4px;
   min-width: 0;
 }
 
 .field:focus {
-  background: rgba(255,255,255,.65);
-  outline: 1px solid rgba(80,80,80,.4);
+  background: rgba(255,255,255,.55);
+  outline: 1px dashed rgba(70,50,30,.45);
 }
 
 .craft {
@@ -58,577 +62,610 @@ body {
 }
 
 .name {
-  left: 35%;
-  top: 11.5%;
-  width: 32%;
-  height: 7%;
+  left: 42%;
+  top: 13.1%;
+  width: 27%;
+  height: 3.5%;
+  text-align: center;
+  font-weight: bold;
 }
 
 .magick {
-  left: 39%;
-  top: 35.5%;
-  width: 23%;
-  height: 4%;
+  left: 46%;
+  top: 36.5%;
+  width: 17%;
+  height: 3.5%;
+  text-align: center;
 }
 
 .skill {
-  left: 39%;
-  top: 42.8%;
-  width: 23%;
-  height: 4%;
+  left: 46%;
+  top: 43.7%;
+  width: 17%;
+  height: 3.5%;
+  text-align: center;
 }
 
 .combat {
-  left: 39%;
-  top: 50%;
-  width: 23%;
-  height: 4%;
+  left: 46%;
+  top: 50.5%;
+  width: 17%;
+  height: 3.5%;
+  text-align: center;
 }
 
 .quest {
   left: 3%;
-  top: 60%;
+  top: 63%;
   width: 30%;
   height: 29%;
+  line-height: 1.35;
+  font-size: clamp(10px, 1.8vw, 13px);
 }
 
 .items {
   left: 37.5%;
-  top: 65%;
+  top: 72%;
   width: 27%;
-  height: 23%;
+  height: 17%;
   line-height: 2;
   font-size: clamp(10px, 1.7vw, 13px);
   padding: 5px 7px;
 }
 
-/* BUFFS: SMALL DOTS WITH LARGER TOUCH AREAS */
+/* Buff markers: large invisible touch areas, small visible dots */
 
 .buff {
   position: absolute;
+  z-index: 5;
   appearance: none;
   -webkit-appearance: none;
-  width: 4.5%;
-  height: 4.5%;
   margin: 0;
   padding: 0;
+  width: 4.5%;
+  height: 4.5%;
   border: 0;
+  border-radius: 50%;
   background: transparent;
-  cursor: pointer;
   display: grid;
   place-items: center;
+  cursor: pointer;
 }
 
 .buff::after {
   content: "";
-  display: block;
   width: 34%;
   height: 34%;
   border-radius: 50%;
   background: transparent;
-  border: 1px solid transparent;
+  border: 1px solid rgba(45,35,25,.25);
 }
 
 .buff:checked::after {
-  background: #75a94d;
-  border: 1px solid #365d25;
-  box-shadow: 0 0 0 1px white;
+  background: #a24d28;
+  border: 1px solid #71351f;
+  box-shadow: 0 0 2px rgba(0,0,0,.35);
 }
 
-/* Centers aligned to original printed buff circles */
+.b1 { left: 74.45%; top: 33.25%; }
+.b2 { left: 71.85%; top: 39.15%; }
+.b3 { left: 70.05%; top: 44.75%; }
+.b4 { left: 70.75%; top: 50.25%; }
+.b5 { left: 75.85%; top: 55.85%; }
+.b6 { left: 77.05%; top: 61.45%; }
 
-.b1 { left: 69.25%; top: 30.85%; }
-.b2 { left: 66.65%; top: 36.15%; }
-.b3 { left: 64.95%; top: 41.45%; }
-.b4 { left: 64.95%; top: 46.75%; }
-.b5 { left: 66.85%; top: 52.05%; }
-.b6 { left: 70.45%; top: 57.35%; }
+/* Heart area: white patch covers only the original printed hearts */
 
-/* REMOVE PRINTED HEARTS ONLY */
-
-.printed-heart-cover {
+.heart-cover {
   position: absolute;
-  left: 67.1%;
-  top: 65.8%;
-  width: 24.5%;
-  height: 5.6%;
+  z-index: 6;
+  left: 71.8%;
+  top: 70.9%;
+  width: 25.5%;
+  height: 5.2%;
   background: #fff;
-  z-index: 1;
 }
-
-/* DIGITAL HEARTS */
 
 .health-heart {
   position: absolute;
+  z-index: 7;
   width: 6.5%;
   height: 5.5%;
   padding: 0;
-  margin: 0;
   border: 0;
   background: transparent;
   cursor: pointer;
-  z-index: 2;
-  display: grid;
-  place-items: center;
 }
+
+.h1 { left: 72.95%; top: 70.85%; }
+.h2 { left: 81.25%; top: 70.85%; }
+.h3 { left: 89.65%; top: 70.85%; }
 
 .health-heart svg {
   display: block;
   width: 100%;
   height: 100%;
+  overflow: visible;
 }
 
-.health-heart:focus-visible {
-  outline: 2px solid #7951a1;
-  border-radius: 5px;
-}
+/* Lore Points touch targets */
 
-.h1 { left: 68.5%; top: 65.8%; }
-.h2 { left: 77.5%; top: 65.8%; }
-.h3 { left: 86.5%; top: 65.8%; }
-
-/* LORE POINTS */
-
-.lp-track {
+.lore-track {
   position: absolute;
-  left: 10.5%;
-  top: 92.4%;
-  width: 76.5%;
+  z-index: 8;
+  left: 11.6%;
+  top: 97.3%;
+  width: 80.5%;
   height: 2.5%;
   display: grid;
   grid-template-columns: repeat(29, 1fr);
   align-items: center;
-  z-index: 3;
 }
 
-.lp-point {
-  position: relative;
-  width: 100%;
+.lore-point {
   height: 100%;
   min-width: 0;
-  margin: 0;
   padding: 0;
   border: 0;
   background: transparent;
+  display: grid;
+  place-items: center;
   cursor: pointer;
 }
 
-.lp-point::after {
+.lore-point::after {
   content: "";
-  position: absolute;
-  width: 55%;
-  height: 65%;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
+  width: 48%;
+  height: 58%;
   border-radius: 50%;
   background: transparent;
-  border: 1px solid transparent;
 }
 
-.lp-point.selected::after {
-  background: #7951a1;
-  border: 1px solid white;
-  box-shadow: 0 0 0 1px #7951a1;
+.lore-point.selected::after {
+  background: #7b3e9b;
+  box-shadow: 0 0 2px #321344;
 }
 
-.lp-point:focus-visible {
-  outline: 1px solid #7951a1;
+/* Inventory unlock control */
+
+.unlock-item {
+  position: absolute;
+  z-index: 9;
+  left: 56%;
+  top: 87.8%;
+  max-width: 9%;
+  padding: 2px 3px;
+  border: 1px solid rgba(70,50,30,.4);
+  border-radius: 4px;
+  background: rgba(255,255,255,.82);
+  color: #49321f;
+  font-size: clamp(6px, 1.1vw, 8px);
+  line-height: 1.1;
+  cursor: pointer;
 }
 
-/* ROLLER */
+.unlock-item.unlocked {
+  display: none;
+}
+
+/* Roller */
 
 .roller {
-  max-width: 700px;
-  margin: 20px auto;
-  padding: 20px;
+  margin-top: 16px;
+  padding: 16px;
+  border: 2px solid #514332;
+  border-radius: 12px;
+  background: #fffdf8;
+  box-shadow: 0 3px 8px rgba(0,0,0,.12);
+}
+
+.roller h2 {
+  margin: 0 0 12px;
   text-align: center;
-  background: white;
-  border-radius: 15px;
+  font-family: Georgia, serif;
 }
 
-.result {
-  min-height: 200px;
-  display: grid;
-  place-items: center;
-  font-size: 90px;
+.roll-display {
+  min-height: 75px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: Georgia, serif;
+  font-size: 48px;
   font-weight: bold;
-  color: #7951a1;
+  color: #3c6b38;
 }
 
-.roll-button,
-.unlock-button {
-  padding: 14px 30px;
+.roll-button {
+  display: block;
+  width: 100%;
+  padding: 13px;
   border: 0;
-  border-radius: 10px;
-  background: #7951a1;
+  border-radius: 8px;
+  background: #365d36;
   color: white;
   font-size: 18px;
   font-weight: bold;
   cursor: pointer;
 }
 
-.unlock-button {
+.keeper-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
   margin-top: 12px;
-  padding: 10px 18px;
+}
+
+.keeper-row label {
+  flex: 1;
   font-size: 14px;
-  background: #527c3c;
 }
 
-.unlock-button:disabled {
-  opacity: .6;
-  cursor: default;
+.keeper-row input {
+  width: 75px;
+  padding: 8px;
+  border: 1px solid #aaa;
+  border-radius: 6px;
+  font-size: 16px;
+  text-align: center;
 }
 
-#inventoryStatus,
-#history {
+.compare-result {
+  min-height: 24px;
+  margin-top: 8px;
+  text-align: center;
+  font-weight: bold;
+}
+
+.history-title {
+  margin: 18px 0 7px;
+  font-weight: bold;
+}
+
+.history {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.history span {
+  min-width: 32px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  background: #e9e4d9;
+  text-align: center;
+  font-weight: bold;
+}
+
+.lore-readout {
   margin-top: 12px;
-  font-size: 13px;
+  text-align: center;
+  font-weight: bold;
+}
+
+@media (max-width: 420px) {
+  body { padding-left: 4px; padding-right: 4px; }
+  .roller { padding: 12px; }
 }
 </style>
 </head>
 
 <body>
+<div class="app">
 
-<div class="sheet">
+  <div class="sheet" id="characterSheet">
 
-  <input class="field craft" data-save="craft" aria-label="Craft">
-  <input class="field name" data-save="name" aria-label="Name">
+    <input class="field craft" data-save="craft" placeholder="Craft">
+    <input class="field name" data-save="name" placeholder="Character Name">
 
-  <input class="field magick" data-save="magick" aria-label="Magick">
-  <input class="field skill" data-save="skill" aria-label="Skill">
-  <input class="field combat" data-save="combat" aria-label="Combat">
+    <input class="field magick" data-save="magick" inputmode="numeric" placeholder="0">
+    <input class="field skill" data-save="skill" inputmode="numeric" placeholder="0">
+    <input class="field combat" data-save="combat" inputmode="numeric" placeholder="0">
 
-  <textarea class="field quest" data-save="quest" aria-label="Quest"></textarea>
+    <textarea class="field quest" data-save="quest" placeholder="Your quest..."></textarea>
+    <textarea class="field items" id="itemsField" data-save="items" placeholder="Item 1&#10;Item 2&#10;Item 3"></textarea>
 
-  <textarea
-    class="field items"
-    id="items"
-    data-save="items"
-    aria-label="Items"
-    placeholder="Item 1&#10;Item 2&#10;Item 3"
-  ></textarea>
+    <button class="unlock-item" id="unlockItem" type="button">Unlock 4th</button>
 
-  <input class="buff b1" type="checkbox" data-save="buff1" aria-label="Strength">
-  <input class="buff b2" type="checkbox" data-save="buff2" aria-label="Dexterity">
-  <input class="buff b3" type="checkbox" data-save="buff3" aria-label="Constitution">
-  <input class="buff b4" type="checkbox" data-save="buff4" aria-label="Intelligence">
-  <input class="buff b5" type="checkbox" data-save="buff5" aria-label="Charisma">
-  <input class="buff b6" type="checkbox" data-save="buff6" aria-label="Wisdom">
+    <!-- Buffs: Strength, Dexterity, Constitution, Intelligence, Charisma, Wisdom -->
+    <input class="buff b1" type="checkbox" data-buff="0" aria-label="Strength buff">
+    <input class="buff b2" type="checkbox" data-buff="1" aria-label="Dexterity buff">
+    <input class="buff b3" type="checkbox" data-buff="2" aria-label="Constitution buff">
+    <input class="buff b4" type="checkbox" data-buff="3" aria-label="Intelligence buff">
+    <input class="buff b5" type="checkbox" data-buff="4" aria-label="Charisma buff">
+    <input class="buff b6" type="checkbox" data-buff="5" aria-label="Wisdom buff">
 
-  <div class="printed-heart-cover"></div>
+    <div class="heart-cover"></div>
+    <button class="health-heart h1" data-heart="1" type="button" aria-label="Health heart one"></button>
+    <button class="health-heart h2" data-heart="2" type="button" aria-label="Health heart two"></button>
+    <button class="health-heart h3" data-heart="3" type="button" aria-label="Health heart three"></button>
 
-  <button class="health-heart h1" type="button" data-heart="1"></button>
-  <button class="health-heart h2" type="button" data-heart="2"></button>
-  <button class="health-heart h3" type="button" data-heart="3"></button>
+    <div class="lore-track" id="loreTrack" aria-label="Lore Points"></div>
 
-  <div class="lp-track" id="lpTrack"></div>
+  </div>
 
-</div>
+  <section class="roller">
+    <h2>D14 Dice Roller</h2>
 
-<div class="roller">
-  <h2>D14 ROLLER</h2>
-  <div class="result" id="result" aria-live="polite">D14</div>
-  <button class="roll-button" type="button" onclick="roll()">ROLL</button>
+    <div class="roll-display" id="rollDisplay">14</div>
 
-  <div id="inventoryStatus"></div>
+    <button class="roll-button" id="rollButton" type="button">ROLL D14</button>
 
-  <button class="unlock-button" id="unlockButton" type="button">
-    Unlock 4th Item Slot
-  </button>
+    <div class="keeper-row">
+      <label for="keeperRoll">Quest Keeper roll</label>
+      <input id="keeperRoll" type="number" min="1" max="14" inputmode="numeric" placeholder="1–14">
+    </div>
 
-  <div id="history">Roll history will appear here.</div>
+    <div class="compare-result" id="compareResult"></div>
+
+    <div class="history-title">Recent rolls</div>
+    <div class="history" id="history"></div>
+
+    <div class="lore-readout" id="loreReadout">Lore Points: 0</div>
+  </section>
+
 </div>
 
 <script>
+(() => {
+  const STORE = "d14_";
+  const $ = (selector) => document.querySelector(selector);
+  const $$ = (selector) => [...document.querySelectorAll(selector)];
 
-/* SAVE AND RESTORE CHARACTER FIELDS */
+  function save(key, value) {
+    try {
+      localStorage.setItem(STORE + key, value);
+    } catch (error) {
+      console.warn("Could not save:", key, error);
+    }
+  }
 
-const fields = document.querySelectorAll("[data-save]");
+  function load(key, fallback = "") {
+    try {
+      const value = localStorage.getItem(STORE + key);
+      return value === null ? fallback : value;
+    } catch (error) {
+      return fallback;
+    }
+  }
 
-fields.forEach(field => {
-  const key = field.dataset.save;
-  const saved = localStorage.getItem("d14_" + key);
+  // Restore character fields
+  $$("[data-save]").forEach(field => {
+    const key = field.dataset.save;
+    field.value = load(key, "");
 
-  if (saved !== null) {
-    if (field.type === "checkbox") {
-      field.checked = saved === "true";
+    field.addEventListener("input", () => {
+      if (key === "items") {
+        const maxItems = load("fourth_item_slot", "false") === "true" ? 4 : 3;
+        const lines = field.value.split("\n");
+
+        if (lines.length > maxItems) {
+          field.value = lines.slice(0, maxItems).join("\n");
+        }
+      }
+
+      save(key, field.value);
+    });
+  });
+
+  // Inventory starts with three item slots. Fourth slot is optional.
+  const unlockButton = $("#unlockItem");
+  const fourthUnlocked = load("fourth_item_slot", "false") === "true";
+
+  if (fourthUnlocked) {
+    unlockButton.classList.add("unlocked");
+  }
+
+  unlockButton.addEventListener("click", () => {
+    save("fourth_item_slot", "true");
+    unlockButton.classList.add("unlocked");
+    $("#itemsField").placeholder = "Item 1\nItem 2\nItem 3\nItem 4";
+  });
+
+  // Buff limit: no more than three active at once.
+  const buffs = $$(".buff");
+  let activeBuffs = [];
+
+  try {
+    const storedBuffs = JSON.parse(load("buffs", "[]"));
+    if (Array.isArray(storedBuffs)) {
+      activeBuffs = storedBuffs
+        .filter(value => Number.isInteger(value) && value >= 0 && value < 6)
+        .slice(0, 3);
+    }
+  } catch (error) {
+    activeBuffs = [];
+  }
+
+  buffs.forEach((buff, index) => {
+    buff.checked = activeBuffs.includes(index);
+
+    buff.addEventListener("change", () => {
+      if (buff.checked) {
+        const selected = buffs.filter(item => item.checked);
+
+        if (selected.length > 3) {
+          buff.checked = false;
+          alert("You can only have 3 active buffs.");
+        }
+      }
+
+      activeBuffs = buffs
+        .map((item, i) => item.checked ? i : -1)
+        .filter(i => i !== -1);
+
+      save("buffs", JSON.stringify(activeBuffs));
+    });
+  });
+
+  // Hearts: four independently filled quarters per heart.
+  const heartValues = [];
+
+  function getHeartValue(number) {
+    const current = localStorage.getItem(STORE + "health_" + number);
+    if (current !== null) {
+      const parsed = Number(current);
+      return Number.isFinite(parsed) ? Math.max(0, Math.min(4, parsed)) : 4;
+    }
+
+    // Migrate earlier heart storage if present.
+    const old = localStorage.getItem(STORE + "heart" + number);
+    if (old !== null) {
+      const parsed = Number(old);
+      const migrated = Number.isFinite(parsed) ? Math.max(0, Math.min(4, parsed)) : 4;
+      localStorage.setItem(STORE + "health_" + number, String(migrated));
+      return migrated;
+    }
+
+    return 4;
+  }
+
+  function heartSvg(value, number) {
+    const clipId = "heartClip" + number;
+    const path = "M50 88 C43 80 8 54 8 29 C8 12 20 4 34 4 C43 4 48 10 50 17 C53 10 59 4 68 4 C82 4 93 14 93 29 C93 54 60 80 50 88 Z";
+
+    const quarters = [
+      { x: 0, y: 0 },
+      { x: 50, y: 0 },
+      { x: 0, y: 45 },
+      { x: 50, y: 45 }
+    ];
+
+    let fills = "";
+    quarters.forEach((q, index) => {
+      fills += `<rect x="${q.x}" y="${q.y}" width="50" height="45" fill="${index < value ? "#d62828" : "#fff"}"/>`;
+    });
+
+    return `
+      <svg viewBox="0 0 100 92" aria-hidden="true">
+        <defs>
+          <clipPath id="${clipId}">
+            <path d="${path}"/>
+          </clipPath>
+        </defs>
+        <g clip-path="url(#${clipId})">
+          ${fills}
+          <path d="M50 0 V92 M0 45 H100" fill="none" stroke="#a51e1e" stroke-width="3"/>
+        </g>
+        <path d="${path}" fill="none" stroke="#8f1717" stroke-width="4" stroke-linejoin="round"/>
+      </svg>`;
+  }
+
+  $$(".health-heart").forEach(button => {
+    const number = Number(button.dataset.heart);
+    heartValues[number] = getHeartValue(number);
+
+    function draw() {
+      button.innerHTML = heartSvg(heartValues[number], number);
+    }
+
+    draw();
+
+    button.addEventListener("click", () => {
+      heartValues[number] = (heartValues[number] + 1) % 5;
+      save("health_" + number, String(heartValues[number]));
+      draw();
+    });
+  });
+
+  // Lore Points: 29 positions, from -14 through +14.
+  const loreTrack = $("#loreTrack");
+  let loreValue = Number(load("lore", "0"));
+
+  if (!Number.isInteger(loreValue) || loreValue < -14 || loreValue > 14) {
+    loreValue = 0;
+  }
+
+  function drawLore() {
+    loreTrack.innerHTML = "";
+
+    for (let value = -14; value <= 14; value++) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "lore-point" + (value === loreValue ? " selected" : "");
+      button.setAttribute("aria-label", "Lore Points " + value);
+      button.title = String(value);
+
+      button.addEventListener("click", () => {
+        loreValue = value;
+        save("lore", String(loreValue));
+        drawLore();
+      });
+
+      loreTrack.appendChild(button);
+    }
+
+    $("#loreReadout").textContent = "Lore Points: " + loreValue;
+  }
+
+  drawLore();
+
+  // D14 roller and saved history.
+  let history = [];
+
+  try {
+    const storedHistory = JSON.parse(load("history", "[]"));
+    if (Array.isArray(storedHistory)) {
+      history = storedHistory
+        .filter(value => Number.isInteger(value) && value >= 1 && value <= 14)
+        .slice(0, 50);
+    }
+  } catch (error) {
+    history = [];
+  }
+
+  function drawHistory() {
+    const container = $("#history");
+    container.innerHTML = "";
+
+    history.slice(0, 10).forEach(value => {
+      const item = document.createElement("span");
+      item.textContent = value;
+      container.appendChild(item);
+    });
+  }
+
+  drawHistory();
+
+  let lastRoll = null;
+
+  $("#rollButton").addEventListener("click", () => {
+    lastRoll = Math.floor(Math.random() * 14) + 1;
+    $("#rollDisplay").textContent = lastRoll;
+
+    history.unshift(lastRoll);
+    history = history.slice(0, 50);
+    save("history", JSON.stringify(history));
+    drawHistory();
+
+    compareRolls();
+  });
+
+  function compareRolls() {
+    const keeperInput = $("#keeperRoll");
+    const keeperValue = Number(keeperInput.value);
+    const result = $("#compareResult");
+
+    if (lastRoll === null || keeperInput.value === "") {
+      result.textContent = "";
+      return;
+    }
+
+    if (!Number.isInteger(keeperValue) || keeperValue < 1 || keeperValue > 14) {
+      result.textContent = "Quest Keeper roll must be 1–14.";
+      return;
+    }
+
+    if (lastRoll >= keeperValue) {
+      result.textContent = "You win the roll!";
     } else {
-      field.value = saved;
+      result.textContent = "Quest Keeper wins the roll.";
     }
   }
 
-  field.addEventListener("input", save);
-  field.addEventListener("change", save);
-});
+  $("#keeperRoll").addEventListener("input", compareRolls);
 
-function save(event) {
-  const field = event.target;
-
-  localStorage.setItem(
-    "d14_" + field.dataset.save,
-    field.type === "checkbox" ? field.checked : field.value
-  );
-}
-
-/* MAXIMUM THREE ACTIVE BUFFS */
-
-const buffs = [...document.querySelectorAll(".buff")];
-
-let activeCount = 0;
-
-buffs.forEach(buff => {
-  if (buff.checked) {
-    activeCount++;
-
-    if (activeCount > 3) {
-      buff.checked = false;
-      localStorage.setItem("d14_" + buff.dataset.save, "false");
-    }
-  }
-});
-
-buffs.forEach(buff => {
-  buff.addEventListener("change", () => {
-    const selected = buffs.filter(item => item.checked);
-
-    if (selected.length > 3) {
-      buff.checked = false;
-      localStorage.setItem("d14_" + buff.dataset.save, "false");
-    }
-  });
-});
-
-/* FOUR-QUARTER ZELDA-STYLE HEARTS */
-
-function updateHeart(button, level) {
-  const id = button.dataset.heart;
-
-  const heartPath = `
-    M12 21.35
-    L10.55 20.03
-    C5.4 15.36 2 12.28 2 8.5
-    C2 5.42 4.42 3 7.5 3
-    C9.24 3 10.91 3.81 12 5.09
-    C13.09 3.81 14.76 3 16.5 3
-    C19.58 3 22 5.42 22 8.5
-    C22 12.28 18.6 15.36 13.45 20.04 Z
-  `;
-
-  const quarters = [
-    { x: 0, y: 0 },
-    { x: 12, y: 0 },
-    { x: 12, y: 12 },
-    { x: 0, y: 12 }
-  ];
-
-  const fills = quarters.map((q, i) => `
-    <rect
-      x="${q.x}"
-      y="${q.y}"
-      width="12"
-      height="12"
-      fill="${i < level ? '#ed4565' : '#ffffff'}"
-      clip-path="url(#heartClip${id})"
-    />
-  `).join("");
-
-  button.innerHTML = `
-    <svg viewBox="0 0 24 24" aria-hidden="true">
-      <defs>
-        <clipPath id="heartClip${id}">
-          <path d="${heartPath}"/>
-        </clipPath>
-      </defs>
-
-      ${fills}
-
-      <g
-        clip-path="url(#heartClip${id})"
-        stroke="#663b48"
-        stroke-width="0.8"
-        fill="none"
-      >
-        <path d="M12 3 V21"/>
-        <path d="M2 12 H22"/>
-      </g>
-
-      <path
-        d="${heartPath}"
-        fill="none"
-        stroke="#663b48"
-        stroke-width="1.4"
-      />
-    </svg>
-  `;
-
-  button.setAttribute(
-    "aria-label",
-    `Heart ${id}: ${level} of 4 quarters`
-  );
-}
-
-document.querySelectorAll(".health-heart").forEach(button => {
-  const id = button.dataset.heart;
-  const saved = localStorage.getItem("d14_health_" + id);
-  const oldSaved = localStorage.getItem("d14_heart" + id);
-
-  let level = saved !== null
-    ? Number(saved)
-    : oldSaved === "true" ? 4 : 0;
-
-  if (!Number.isFinite(level)) level = 0;
-
-  level = Math.max(0, Math.min(4, Math.floor(level)));
-
-  updateHeart(button, level);
-
-  button.addEventListener("click", () => {
-    level = (level + 1) % 5;
-
-    localStorage.setItem("d14_health_" + id, level);
-
-    updateHeart(button, level);
-  });
-});
-
-/* LORE POINTS: -14 TO +14 */
-
-const lpTrack = document.getElementById("lpTrack");
-
-let lorePoints = Number(localStorage.getItem("d14_lore") ?? 0);
-
-if (!Number.isFinite(lorePoints)) lorePoints = 0;
-
-lorePoints = Math.max(-14, Math.min(14, Math.floor(lorePoints)));
-
-for (let value = -14; value <= 14; value++) {
-  const point = document.createElement("button");
-
-  point.type = "button";
-  point.className = "lp-point";
-  point.dataset.value = value;
-  point.setAttribute("aria-label", value + " Lore Points");
-
-  point.addEventListener("click", () => {
-    lorePoints = value;
-    localStorage.setItem("d14_lore", lorePoints);
-    updateLoreTrack();
-  });
-
-  lpTrack.appendChild(point);
-}
-
-function updateLoreTrack() {
-  document.querySelectorAll(".lp-point").forEach(point => {
-    const selected = Number(point.dataset.value) === lorePoints;
-
-    point.classList.toggle("selected", selected);
-    point.setAttribute("aria-pressed", String(selected));
-  });
-}
-
-updateLoreTrack();
-
-/* INVENTORY: THREE STARTING ITEMS, FOURTH SLOT UNLOCKABLE */
-
-const itemsField = document.getElementById("items");
-const unlockButton = document.getElementById("unlockButton");
-const inventoryStatus = document.getElementById("inventoryStatus");
-
-let fourthSlotUnlocked =
-  localStorage.getItem("d14_fourth_item_slot") === "true";
-
-function itemLines() {
-  return itemsField.value
-    .split("\n")
-    .map(item => item.trim())
-    .filter(item => item.length > 0);
-}
-
-function updateInventory() {
-  const maxItems = fourthSlotUnlocked ? 4 : 3;
-  const entries = itemLines();
-
-  if (entries.length > maxItems) {
-    itemsField.value = entries.slice(0, maxItems).join("\n");
-    localStorage.setItem("d14_items", itemsField.value);
-  }
-
-  inventoryStatus.textContent =
-    `Inventory: ${itemLines().length} / ${maxItems} items`;
-
-  unlockButton.textContent = fourthSlotUnlocked
-    ? "4th Item Slot Unlocked"
-    : "Unlock 4th Item Slot";
-
-  unlockButton.disabled = fourthSlotUnlocked;
-}
-
-itemsField.addEventListener("input", () => {
-  const maxItems = fourthSlotUnlocked ? 4 : 3;
-  const entries = itemLines();
-
-  if (entries.length > maxItems) {
-    itemsField.value = entries.slice(0, maxItems).join("\n");
-  }
-
-  localStorage.setItem("d14_items", itemsField.value);
-  updateInventory();
-});
-
-unlockButton.addEventListener("click", () => {
-  fourthSlotUnlocked = true;
-  localStorage.setItem("d14_fourth_item_slot", "true");
-  updateInventory();
-});
-
-updateInventory();
-
-/* D14 ROLLER AND PROTECTED HISTORY */
-
-let rolls = [];
-
-try {
-  const savedRolls = JSON.parse(
-    localStorage.getItem("d14_history") || "[]"
-  );
-
-  rolls = Array.isArray(savedRolls)
-    ? savedRolls.filter(
-        value => Number.isInteger(value) && value >= 1 && value <= 14
-      ).slice(-50)
-    : [];
-} catch {
-  rolls = [];
-}
-
-function showHistory() {
-  document.getElementById("history").textContent =
-    rolls.length
-      ? "Recent rolls: " + rolls.slice(-10).reverse().join(" | ")
-      : "Roll history will appear here.";
-}
-
-function roll() {
-  const number = Math.floor(Math.random() * 14) + 1;
-
-  document.getElementById("result").textContent = number;
-
-  rolls.push(number);
-  rolls = rolls.slice(-50);
-
-  localStorage.setItem(
-    "d14_history",
-    JSON.stringify(rolls)
-  );
-
-  showHistory();
-}
-
-showHistory();
-
+})();
 </script>
-
 </body>
 </html>
