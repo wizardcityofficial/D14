@@ -107,13 +107,14 @@ body {
   left: 37.5%;
   top: 72%;
   width: 27%;
-  height: 17%;
-  line-height: 2;
+  height: 18%;
+  line-height: 1.65;
   font-size: clamp(10px, 1.7vw, 13px);
   padding: 5px 7px;
+  overflow: hidden;
 }
 
-/* BUFFS */
+/* BUFF MARKERS */
 
 .buff {
   position: absolute;
@@ -147,22 +148,22 @@ body {
   box-shadow: 0 0 2px rgba(0,0,0,.35);
 }
 
-/* Positioned against the printed buff circles */
-.b1 { left: 72.75%; top: 36.15%; }
-.b2 { left: 70.05%; top: 41.85%; }
-.b3 { left: 68.15%; top: 47.15%; }
-.b4 { left: 68.25%; top: 52.85%; }
-.b5 { left: 69.75%; top: 58.35%; }
-.b6 { left: 75.25%; top: 63.95%; }
+/* Centers aligned to the printed buff circles */
+.b1 { left: 71.95%; top: 32.25%; }
+.b2 { left: 69.15%; top: 37.55%; }
+.b3 { left: 67.65%; top: 43.05%; }
+.b4 { left: 68.55%; top: 48.75%; }
+.b5 { left: 72.65%; top: 54.35%; }
+.b6 { left: 74.35%; top: 59.25%; }
 
 /* HEARTS */
 
 .heart-cover {
   position: absolute;
   z-index: 6;
-  left: 71.8%;
-  top: 70.9%;
-  width: 25.5%;
+  left: 69.5%;
+  top: 69%;
+  width: 23%;
   height: 5.2%;
   background: #fff;
 }
@@ -178,9 +179,9 @@ body {
   cursor: pointer;
 }
 
-.h1 { left: 72.95%; top: 70.85%; }
-.h2 { left: 81.25%; top: 70.85%; }
-.h3 { left: 89.65%; top: 70.85%; }
+.h1 { left: 69.65%; top: 67.75%; }
+.h2 { left: 77.55%; top: 67.75%; }
+.h3 { left: 85.15%; top: 67.75%; }
 
 .health-heart svg {
   display: block;
@@ -194,7 +195,7 @@ body {
   position: absolute;
   z-index: 8;
   left: 11.6%;
-  top: 97.3%;
+  top: 96.3%;
   width: 80.5%;
   height: 2.5%;
   display: grid;
@@ -248,7 +249,7 @@ body {
   display: none;
 }
 
-/* D14 ROLLER */
+/* ROLLER */
 
 .roller {
   margin-top: 16px;
@@ -385,9 +386,7 @@ body {
 
   <section class="roller">
     <h2>D14 ROLLER</h2>
-
     <div class="roll-display" id="rollDisplay">14</div>
-
     <button class="roll-button" id="rollButton" type="button">ROLL D14</button>
 
     <div class="keeper-row">
@@ -396,10 +395,8 @@ body {
     </div>
 
     <div class="compare-result" id="compareResult"></div>
-
     <div class="history-title">Recent rolls</div>
     <div class="history" id="history"></div>
-
     <div class="lore-readout" id="loreReadout">Lore Points: 0</div>
   </section>
 
@@ -463,13 +460,14 @@ body {
     $("#itemsField").placeholder = "Item 1\nItem 2\nItem 3\nItem 4";
   });
 
-  /* BUFF LIMIT */
+  /* BUFFS: MAXIMUM THREE */
 
   const buffs = $$(".buff");
   let activeBuffs = [];
 
   try {
     const stored = JSON.parse(load("buffs", "[]"));
+
     if (Array.isArray(stored)) {
       activeBuffs = stored
         .filter(value => Number.isInteger(value) && value >= 0 && value < 6)
@@ -496,7 +494,7 @@ body {
     });
   });
 
-  /* SEGMENTED HEARTS */
+  /* HEARTS: FOUR QUARTERS EACH */
 
   const heartValues = [];
 
@@ -576,7 +574,7 @@ body {
     });
   });
 
-  /* LORE POINTS: -14 THROUGH +14 */
+  /* LORE POINTS: -14 TO +14 */
 
   const loreTrack = $("#loreTrack");
   let loreValue = Number(load("lore", "0"));
