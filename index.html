@@ -32,7 +32,7 @@ body {
   overflow: hidden;
 }
 
-/* Character fields */
+/* CHARACTER FIELDS */
 
 .field {
   position: absolute;
@@ -56,14 +56,14 @@ body {
 
 .craft {
   left: 2%;
-  top: 18.6%;
+  top: 17.2%;
   width: 31%;
   height: 2.8%;
 }
 
 .name {
   left: 42%;
-  top: 13.1%;
+  top: 14.1%;
   width: 27%;
   height: 3.5%;
   text-align: center;
@@ -113,7 +113,7 @@ body {
   padding: 5px 7px;
 }
 
-/* Buff markers: large invisible touch areas, small visible dots */
+/* BUFFS */
 
 .buff {
   position: absolute;
@@ -147,14 +147,15 @@ body {
   box-shadow: 0 0 2px rgba(0,0,0,.35);
 }
 
-.b1 { left: 74.45%; top: 33.25%; }
-.b2 { left: 71.85%; top: 39.15%; }
-.b3 { left: 70.05%; top: 44.75%; }
-.b4 { left: 70.75%; top: 50.25%; }
-.b5 { left: 75.85%; top: 55.85%; }
-.b6 { left: 77.05%; top: 61.45%; }
+/* Positioned against the printed buff circles */
+.b1 { left: 72.75%; top: 36.15%; }
+.b2 { left: 70.05%; top: 41.85%; }
+.b3 { left: 68.15%; top: 47.15%; }
+.b4 { left: 68.25%; top: 52.85%; }
+.b5 { left: 69.75%; top: 58.35%; }
+.b6 { left: 75.25%; top: 63.95%; }
 
-/* Heart area: white patch covers only the original printed hearts */
+/* HEARTS */
 
 .heart-cover {
   position: absolute;
@@ -185,10 +186,9 @@ body {
   display: block;
   width: 100%;
   height: 100%;
-  overflow: visible;
 }
 
-/* Lore Points touch targets */
+/* LORE POINTS */
 
 .lore-track {
   position: absolute;
@@ -226,7 +226,7 @@ body {
   box-shadow: 0 0 2px #321344;
 }
 
-/* Inventory unlock control */
+/* FOURTH ITEM SLOT */
 
 .unlock-item {
   position: absolute;
@@ -248,7 +248,7 @@ body {
   display: none;
 }
 
-/* Roller */
+/* D14 ROLLER */
 
 .roller {
   margin-top: 16px;
@@ -367,7 +367,6 @@ body {
 
     <button class="unlock-item" id="unlockItem" type="button">Unlock 4th</button>
 
-    <!-- Buffs: Strength, Dexterity, Constitution, Intelligence, Charisma, Wisdom -->
     <input class="buff b1" type="checkbox" data-buff="0" aria-label="Strength buff">
     <input class="buff b2" type="checkbox" data-buff="1" aria-label="Dexterity buff">
     <input class="buff b3" type="checkbox" data-buff="2" aria-label="Constitution buff">
@@ -385,7 +384,7 @@ body {
   </div>
 
   <section class="roller">
-    <h2>D14 Dice Roller</h2>
+    <h2>D14 ROLLER</h2>
 
     <div class="roll-display" id="rollDisplay">14</div>
 
@@ -409,8 +408,8 @@ body {
 <script>
 (() => {
   const STORE = "d14_";
-  const $ = (selector) => document.querySelector(selector);
-  const $$ = (selector) => [...document.querySelectorAll(selector)];
+  const $ = selector => document.querySelector(selector);
+  const $$ = selector => [...document.querySelectorAll(selector)];
 
   function save(key, value) {
     try {
@@ -429,7 +428,8 @@ body {
     }
   }
 
-  // Restore character fields
+  /* CHARACTER FIELDS */
+
   $$("[data-save]").forEach(field => {
     const key = field.dataset.save;
     field.value = load(key, "");
@@ -448,12 +448,13 @@ body {
     });
   });
 
-  // Inventory starts with three item slots. Fourth slot is optional.
-  const unlockButton = $("#unlockItem");
-  const fourthUnlocked = load("fourth_item_slot", "false") === "true";
+  /* INVENTORY */
 
-  if (fourthUnlocked) {
+  const unlockButton = $("#unlockItem");
+
+  if (load("fourth_item_slot", "false") === "true") {
     unlockButton.classList.add("unlocked");
+    $("#itemsField").placeholder = "Item 1\nItem 2\nItem 3\nItem 4";
   }
 
   unlockButton.addEventListener("click", () => {
@@ -462,14 +463,15 @@ body {
     $("#itemsField").placeholder = "Item 1\nItem 2\nItem 3\nItem 4";
   });
 
-  // Buff limit: no more than three active at once.
+  /* BUFF LIMIT */
+
   const buffs = $$(".buff");
   let activeBuffs = [];
 
   try {
-    const storedBuffs = JSON.parse(load("buffs", "[]"));
-    if (Array.isArray(storedBuffs)) {
-      activeBuffs = storedBuffs
+    const stored = JSON.parse(load("buffs", "[]"));
+    if (Array.isArray(stored)) {
+      activeBuffs = stored
         .filter(value => Number.isInteger(value) && value >= 0 && value < 6)
         .slice(0, 3);
     }
@@ -481,13 +483,9 @@ body {
     buff.checked = activeBuffs.includes(index);
 
     buff.addEventListener("change", () => {
-      if (buff.checked) {
-        const selected = buffs.filter(item => item.checked);
-
-        if (selected.length > 3) {
-          buff.checked = false;
-          alert("You can only have 3 active buffs.");
-        }
+      if (buff.checked && buffs.filter(item => item.checked).length > 3) {
+        buff.checked = false;
+        alert("You can only have 3 active buffs.");
       }
 
       activeBuffs = buffs
@@ -498,22 +496,24 @@ body {
     });
   });
 
-  // Hearts: four independently filled quarters per heart.
+  /* SEGMENTED HEARTS */
+
   const heartValues = [];
 
   function getHeartValue(number) {
-    const current = localStorage.getItem(STORE + "health_" + number);
+    const current = load("health_" + number, null);
+
     if (current !== null) {
       const parsed = Number(current);
       return Number.isFinite(parsed) ? Math.max(0, Math.min(4, parsed)) : 4;
     }
 
-    // Migrate earlier heart storage if present.
-    const old = localStorage.getItem(STORE + "heart" + number);
+    const old = load("heart" + number, null);
+
     if (old !== null) {
       const parsed = Number(old);
       const migrated = Number.isFinite(parsed) ? Math.max(0, Math.min(4, parsed)) : 4;
-      localStorage.setItem(STORE + "health_" + number, String(migrated));
+      save("health_" + number, String(migrated));
       return migrated;
     }
 
@@ -532,8 +532,9 @@ body {
     ];
 
     let fills = "";
+
     quarters.forEach((q, index) => {
-      fills += `<rect x="${q.x}" y="${q.y}" width="50" height="45" fill="${index < value ? "#d62828" : "#fff"}"/>`;
+      fills += `<rect x="${q.x}" y="${q.y}" width="50" height="45" fill="${index < value ? "#ed3333" : "#fff"}"/>`;
     });
 
     return `
@@ -545,9 +546,16 @@ body {
         </defs>
         <g clip-path="url(#${clipId})">
           ${fills}
-          <path d="M50 0 V92 M0 45 H100" fill="none" stroke="#a51e1e" stroke-width="3"/>
+          <path d="M50 0 V92 M0 45 H100"
+                fill="none"
+                stroke="#8f1717"
+                stroke-width="4"/>
         </g>
-        <path d="${path}" fill="none" stroke="#8f1717" stroke-width="4" stroke-linejoin="round"/>
+        <path d="${path}"
+              fill="none"
+              stroke="#8f1717"
+              stroke-width="4"
+              stroke-linejoin="round"/>
       </svg>`;
   }
 
@@ -568,7 +576,8 @@ body {
     });
   });
 
-  // Lore Points: 29 positions, from -14 through +14.
+  /* LORE POINTS: -14 THROUGH +14 */
+
   const loreTrack = $("#loreTrack");
   let loreValue = Number(load("lore", "0"));
 
@@ -584,7 +593,6 @@ body {
       button.type = "button";
       button.className = "lore-point" + (value === loreValue ? " selected" : "");
       button.setAttribute("aria-label", "Lore Points " + value);
-      button.title = String(value);
 
       button.addEventListener("click", () => {
         loreValue = value;
@@ -600,11 +608,13 @@ body {
 
   drawLore();
 
-  // D14 roller and saved history.
+  /* D14 ROLLER */
+
   let history = [];
 
   try {
     const storedHistory = JSON.parse(load("history", "[]"));
+
     if (Array.isArray(storedHistory)) {
       history = storedHistory
         .filter(value => Number.isInteger(value) && value >= 1 && value <= 14)
@@ -635,9 +645,9 @@ body {
 
     history.unshift(lastRoll);
     history = history.slice(0, 50);
+
     save("history", JSON.stringify(history));
     drawHistory();
-
     compareRolls();
   });
 
@@ -656,11 +666,9 @@ body {
       return;
     }
 
-    if (lastRoll >= keeperValue) {
-      result.textContent = "You win the roll!";
-    } else {
-      result.textContent = "Quest Keeper wins the roll.";
-    }
+    result.textContent = lastRoll >= keeperValue
+      ? "You win the roll!"
+      : "Quest Keeper wins the roll.";
   }
 
   $("#keeperRoll").addEventListener("input", compareRolls);
