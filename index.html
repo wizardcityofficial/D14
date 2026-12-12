@@ -8,345 +8,351 @@
 <title>Wizard City D14</title>
 
 <style>
-* { box-sizing: border-box; }
+* { box-sizing:border-box; }
 
 body {
-  margin: 0;
-  padding: 12px 8px 30px;
-  background: #eeeae4;
-  color: #242019;
-  font-family: Arial, sans-serif;
+  margin:0;
+  padding:12px 8px 30px;
+  background:#eeeae4;
+  color:#242019;
+  font-family:Arial,sans-serif;
 }
 
 .app {
-  width: 100%;
-  max-width: 700px;
-  margin: 0 auto;
+  width:100%;
+  max-width:700px;
+  margin:auto;
 }
 
 .sheet {
-  position: relative;
-  width: 100%;
-  aspect-ratio: 3 / 4;
-  background: url("CharacterSheet%20(1).png") center / 100% 100% no-repeat;
-  overflow: hidden;
+  position:relative;
+  width:100%;
+  aspect-ratio:3 / 4;
+  background:url("CharacterSheet%20(1).png") center / 100% 100% no-repeat;
+  overflow:hidden;
 }
 
 /* CHARACTER FIELDS */
 
 .field {
-  position: absolute;
-  z-index: 2;
-  border: 0;
-  outline: 0;
-  resize: none;
-  background: rgba(255,255,255,.10);
-  color: #211d18;
-  font-family: Georgia, serif;
-  font-size: clamp(10px, 2.1vw, 15px);
-  line-height: 1.25;
-  padding: 2px 4px;
-  min-width: 0;
+  position:absolute;
+  z-index:2;
+  border:0;
+  outline:0;
+  resize:none;
+  background:rgba(255,255,255,.10);
+  color:#211d18;
+  font-family:Georgia,serif;
+  font-size:clamp(10px,2.1vw,15px);
+  line-height:1.25;
+  padding:2px 4px;
+  min-width:0;
 }
 
 .field:focus {
-  background: rgba(255,255,255,.55);
-  outline: 1px dashed rgba(70,50,30,.45);
+  background:rgba(255,255,255,.55);
+  outline:1px dashed rgba(70,50,30,.45);
 }
 
 .craft {
-  left: 2%;
-  top: 17.2%;
-  width: 31%;
-  height: 2.8%;
+  left:2%;
+  top:17.2%;
+  width:31%;
+  height:2.8%;
 }
 
 .name {
-  left: 42%;
-  top: 14.1%;
-  width: 27%;
-  height: 3.5%;
-  text-align: center;
-  font-weight: bold;
+  left:42%;
+  top:14.1%;
+  width:27%;
+  height:3.5%;
+  text-align:center;
+  font-weight:bold;
 }
 
 .magick {
-  left: 46%;
-  top: 36.5%;
-  width: 17%;
-  height: 3.5%;
-  text-align: center;
+  left:46%;
+  top:36.5%;
+  width:17%;
+  height:3.5%;
+  text-align:center;
 }
 
 .skill {
-  left: 46%;
-  top: 43.7%;
-  width: 17%;
-  height: 3.5%;
-  text-align: center;
+  left:46%;
+  top:43.7%;
+  width:17%;
+  height:3.5%;
+  text-align:center;
 }
 
 .combat {
-  left: 46%;
-  top: 50.5%;
-  width: 17%;
-  height: 3.5%;
-  text-align: center;
+  left:46%;
+  top:50.5%;
+  width:17%;
+  height:3.5%;
+  text-align:center;
 }
 
 .quest {
-  left: 3%;
-  top: 63%;
-  width: 30%;
-  height: 29%;
-  line-height: 1.35;
-  font-size: clamp(10px, 1.8vw, 13px);
+  left:3%;
+  top:63%;
+  width:30%;
+  height:29%;
+  line-height:1.35;
+  font-size:clamp(10px,1.8vw,13px);
 }
 
 .items {
-  left: 37.5%;
-  top: 72%;
-  width: 27%;
-  height: 18%;
-  line-height: 1.65;
-  font-size: clamp(10px, 1.7vw, 13px);
-  padding: 5px 7px;
-  overflow: hidden;
+  left:37.5%;
+  top:72%;
+  width:27%;
+  height:18.5%;
+  line-height:1.45;
+  font-size:clamp(10px,1.65vw,13px);
+  padding:5px 7px;
+  overflow:hidden;
+  scrollbar-width:none;
 }
 
-/* BUFF MARKERS */
+.items::-webkit-scrollbar {
+  display:none;
+  width:0;
+}
+
+/* BUFFS */
 
 .buff {
-  position: absolute;
-  z-index: 5;
-  appearance: none;
-  -webkit-appearance: none;
-  margin: 0;
-  padding: 0;
-  width: 4.5%;
-  height: 4.5%;
-  border: 0;
-  border-radius: 50%;
-  background: transparent;
-  display: grid;
-  place-items: center;
-  cursor: pointer;
+  position:absolute;
+  z-index:5;
+  appearance:none;
+  -webkit-appearance:none;
+  margin:0;
+  padding:0;
+  width:4.5%;
+  height:4.5%;
+  border:0;
+  border-radius:50%;
+  background:transparent;
+  display:grid;
+  place-items:center;
+  cursor:pointer;
 }
 
 .buff::after {
-  content: "";
-  width: 34%;
-  height: 34%;
-  border-radius: 50%;
-  background: transparent;
-  border: 1px solid rgba(45,35,25,.25);
+  content:"";
+  width:34%;
+  height:34%;
+  border-radius:50%;
+  background:transparent;
+  border:1px solid rgba(45,35,25,.25);
 }
 
 .buff:checked::after {
-  background: #a24d28;
-  border: 1px solid #71351f;
-  box-shadow: 0 0 2px rgba(0,0,0,.35);
+  background:#a24d28;
+  border:1px solid #71351f;
+  box-shadow:0 0 2px rgba(0,0,0,.35);
 }
 
-/* Centers aligned to the printed buff circles */
-.b1 { left: 71.95%; top: 32.25%; }
-.b2 { left: 69.15%; top: 37.55%; }
-.b3 { left: 67.65%; top: 43.05%; }
-.b4 { left: 68.55%; top: 48.75%; }
-.b5 { left: 72.65%; top: 54.35%; }
-.b6 { left: 74.35%; top: 59.25%; }
+/* Centers of the six printed circles */
+.b1 { left:71.65%; top:32.15%; }
+.b2 { left:69.15%; top:37.25%; }
+.b3 { left:67.35%; top:43.25%; }
+.b4 { left:68.65%; top:48.55%; }
+.b5 { left:72.55%; top:54.15%; }
+.b6 { left:74.25%; top:59.05%; }
 
 /* HEARTS */
 
 .heart-cover {
-  position: absolute;
-  z-index: 6;
-  left: 69.5%;
-  top: 69%;
-  width: 23%;
-  height: 5.2%;
-  background: #fff;
+  position:absolute;
+  z-index:6;
+  left:69.5%;
+  top:69.1%;
+  width:25.5%;
+  height:6.2%;
+  background:#fff;
 }
 
 .health-heart {
-  position: absolute;
-  z-index: 7;
-  width: 6.5%;
-  height: 5.5%;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  cursor: pointer;
+  position:absolute;
+  z-index:7;
+  width:6.5%;
+  height:5.5%;
+  padding:0;
+  border:0;
+  background:transparent;
+  cursor:pointer;
 }
 
-.h1 { left: 69.65%; top: 67.75%; }
-.h2 { left: 77.55%; top: 67.75%; }
-.h3 { left: 85.15%; top: 67.75%; }
+.h1 { left:70.15%; top:69.15%; }
+.h2 { left:77.95%; top:69.15%; }
+.h3 { left:85.65%; top:69.15%; }
 
 .health-heart svg {
-  display: block;
-  width: 100%;
-  height: 100%;
+  display:block;
+  width:100%;
+  height:100%;
 }
 
 /* LORE POINTS */
 
 .lore-track {
-  position: absolute;
-  z-index: 8;
-  left: 11.6%;
-  top: 96.3%;
-  width: 80.5%;
-  height: 2.5%;
-  display: grid;
-  grid-template-columns: repeat(29, 1fr);
-  align-items: center;
+  position:absolute;
+  z-index:8;
+  left:11.6%;
+  top:95.4%;
+  width:80.5%;
+  height:2.5%;
+  display:grid;
+  grid-template-columns:repeat(29,1fr);
+  align-items:center;
 }
 
 .lore-point {
-  height: 100%;
-  min-width: 0;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  display: grid;
-  place-items: center;
-  cursor: pointer;
+  height:100%;
+  min-width:0;
+  padding:0;
+  border:0;
+  background:transparent;
+  display:grid;
+  place-items:center;
+  cursor:pointer;
 }
 
 .lore-point::after {
-  content: "";
-  width: 48%;
-  height: 58%;
-  border-radius: 50%;
-  background: transparent;
+  content:"";
+  width:48%;
+  height:58%;
+  border-radius:50%;
+  background:transparent;
 }
 
 .lore-point.selected::after {
-  background: #7b3e9b;
-  box-shadow: 0 0 2px #321344;
+  background:#7b3e9b;
+  box-shadow:0 0 2px #321344;
 }
 
 /* FOURTH ITEM SLOT */
 
 .unlock-item {
-  position: absolute;
-  z-index: 9;
-  left: 56%;
-  top: 87.8%;
-  max-width: 9%;
-  padding: 2px 3px;
-  border: 1px solid rgba(70,50,30,.4);
-  border-radius: 4px;
-  background: rgba(255,255,255,.82);
-  color: #49321f;
-  font-size: clamp(6px, 1.1vw, 8px);
-  line-height: 1.1;
-  cursor: pointer;
+  position:absolute;
+  z-index:9;
+  left:56%;
+  top:87.8%;
+  max-width:9%;
+  padding:2px 3px;
+  border:1px solid rgba(70,50,30,.4);
+  border-radius:4px;
+  background:rgba(255,255,255,.82);
+  color:#49321f;
+  font-size:clamp(6px,1.1vw,8px);
+  line-height:1.1;
+  cursor:pointer;
 }
 
 .unlock-item.unlocked {
-  display: none;
+  display:none;
 }
 
 /* ROLLER */
 
 .roller {
-  margin-top: 16px;
-  padding: 16px;
-  border: 2px solid #514332;
-  border-radius: 12px;
-  background: #fffdf8;
-  box-shadow: 0 3px 8px rgba(0,0,0,.12);
+  margin-top:16px;
+  padding:16px;
+  border:2px solid #514332;
+  border-radius:12px;
+  background:#fffdf8;
+  box-shadow:0 3px 8px rgba(0,0,0,.12);
 }
 
 .roller h2 {
-  margin: 0 0 12px;
-  text-align: center;
-  font-family: Georgia, serif;
+  margin:0 0 12px;
+  text-align:center;
+  font-family:Georgia,serif;
 }
 
 .roll-display {
-  min-height: 75px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-family: Georgia, serif;
-  font-size: 48px;
-  font-weight: bold;
-  color: #3c6b38;
+  min-height:75px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-family:Georgia,serif;
+  font-size:48px;
+  font-weight:bold;
+  color:#3c6b38;
 }
 
 .roll-button {
-  display: block;
-  width: 100%;
-  padding: 13px;
-  border: 0;
-  border-radius: 8px;
-  background: #365d36;
-  color: white;
-  font-size: 18px;
-  font-weight: bold;
-  cursor: pointer;
+  display:block;
+  width:100%;
+  padding:13px;
+  border:0;
+  border-radius:8px;
+  background:#365d36;
+  color:white;
+  font-size:18px;
+  font-weight:bold;
+  cursor:pointer;
 }
 
 .keeper-row {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-  margin-top: 12px;
+  display:flex;
+  gap:8px;
+  align-items:center;
+  margin-top:12px;
 }
 
 .keeper-row label {
-  flex: 1;
-  font-size: 14px;
+  flex:1;
+  font-size:14px;
 }
 
 .keeper-row input {
-  width: 75px;
-  padding: 8px;
-  border: 1px solid #aaa;
-  border-radius: 6px;
-  font-size: 16px;
-  text-align: center;
+  width:75px;
+  padding:8px;
+  border:1px solid #aaa;
+  border-radius:6px;
+  font-size:16px;
+  text-align:center;
 }
 
 .compare-result {
-  min-height: 24px;
-  margin-top: 8px;
-  text-align: center;
-  font-weight: bold;
+  min-height:24px;
+  margin-top:8px;
+  text-align:center;
+  font-weight:bold;
 }
 
 .history-title {
-  margin: 18px 0 7px;
-  font-weight: bold;
+  margin:18px 0 7px;
+  font-weight:bold;
 }
 
 .history {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
+  display:flex;
+  flex-wrap:wrap;
+  gap:6px;
 }
 
 .history span {
-  min-width: 32px;
-  padding: 6px 8px;
-  border-radius: 6px;
-  background: #e9e4d9;
-  text-align: center;
-  font-weight: bold;
+  min-width:32px;
+  padding:6px 8px;
+  border-radius:6px;
+  background:#e9e4d9;
+  text-align:center;
+  font-weight:bold;
 }
 
 .lore-readout {
-  margin-top: 12px;
-  text-align: center;
-  font-weight: bold;
+  margin-top:12px;
+  text-align:center;
+  font-weight:bold;
 }
 
-@media (max-width: 420px) {
-  body { padding-left: 4px; padding-right: 4px; }
-  .roller { padding: 12px; }
+@media(max-width:420px) {
+  body { padding-left:4px; padding-right:4px; }
+  .roller { padding:12px; }
 }
 </style>
 </head>
@@ -354,73 +360,78 @@ body {
 <body>
 <div class="app">
 
-  <div class="sheet" id="characterSheet">
+<div class="sheet" id="characterSheet">
 
-    <input class="field craft" data-save="craft" placeholder="Craft">
-    <input class="field name" data-save="name" placeholder="Character Name">
+  <input class="field craft" data-save="craft" placeholder="Craft">
+  <input class="field name" data-save="name" placeholder="Character Name">
 
-    <input class="field magick" data-save="magick" inputmode="numeric" placeholder="0">
-    <input class="field skill" data-save="skill" inputmode="numeric" placeholder="0">
-    <input class="field combat" data-save="combat" inputmode="numeric" placeholder="0">
+  <input class="field magick" data-save="magick" inputmode="numeric" placeholder="0">
+  <input class="field skill" data-save="skill" inputmode="numeric" placeholder="0">
+  <input class="field combat" data-save="combat" inputmode="numeric" placeholder="0">
 
-    <textarea class="field quest" data-save="quest" placeholder="Your quest..."></textarea>
-    <textarea class="field items" id="itemsField" data-save="items" placeholder="Item 1&#10;Item 2&#10;Item 3"></textarea>
+  <textarea class="field quest" data-save="quest" placeholder="Your quest..."></textarea>
+  <textarea class="field items" id="itemsField" data-save="items" placeholder="Item 1&#10;Item 2&#10;Item 3"></textarea>
 
-    <button class="unlock-item" id="unlockItem" type="button">Unlock 4th</button>
+  <button class="unlock-item" id="unlockItem" type="button">Unlock 4th</button>
 
-    <input class="buff b1" type="checkbox" data-buff="0" aria-label="Strength buff">
-    <input class="buff b2" type="checkbox" data-buff="1" aria-label="Dexterity buff">
-    <input class="buff b3" type="checkbox" data-buff="2" aria-label="Constitution buff">
-    <input class="buff b4" type="checkbox" data-buff="3" aria-label="Intelligence buff">
-    <input class="buff b5" type="checkbox" data-buff="4" aria-label="Charisma buff">
-    <input class="buff b6" type="checkbox" data-buff="5" aria-label="Wisdom buff">
+  <input class="buff b1" type="checkbox" data-buff="0" aria-label="Strength buff">
+  <input class="buff b2" type="checkbox" data-buff="1" aria-label="Dexterity buff">
+  <input class="buff b3" type="checkbox" data-buff="2" aria-label="Constitution buff">
+  <input class="buff b4" type="checkbox" data-buff="3" aria-label="Intelligence buff">
+  <input class="buff b5" type="checkbox" data-buff="4" aria-label="Charisma buff">
+  <input class="buff b6" type="checkbox" data-buff="5" aria-label="Wisdom buff">
 
-    <div class="heart-cover"></div>
-    <button class="health-heart h1" data-heart="1" type="button" aria-label="Health heart one"></button>
-    <button class="health-heart h2" data-heart="2" type="button" aria-label="Health heart two"></button>
-    <button class="health-heart h3" data-heart="3" type="button" aria-label="Health heart three"></button>
+  <div class="heart-cover"></div>
 
-    <div class="lore-track" id="loreTrack" aria-label="Lore Points"></div>
+  <button class="health-heart h1" data-heart="1" type="button" aria-label="Health heart one"></button>
+  <button class="health-heart h2" data-heart="2" type="button" aria-label="Health heart two"></button>
+  <button class="health-heart h3" data-heart="3" type="button" aria-label="Health heart three"></button>
 
+  <div class="lore-track" id="loreTrack" aria-label="Lore Points"></div>
+
+</div>
+
+<section class="roller">
+  <h2>D14 ROLLER</h2>
+
+  <div class="roll-display" id="rollDisplay">14</div>
+
+  <button class="roll-button" id="rollButton" type="button">ROLL D14</button>
+
+  <div class="keeper-row">
+    <label for="keeperRoll">Quest Keeper roll</label>
+    <input id="keeperRoll" type="number" min="1" max="14" inputmode="numeric" placeholder="1–14">
   </div>
 
-  <section class="roller">
-    <h2>D14 ROLLER</h2>
-    <div class="roll-display" id="rollDisplay">14</div>
-    <button class="roll-button" id="rollButton" type="button">ROLL D14</button>
+  <div class="compare-result" id="compareResult"></div>
 
-    <div class="keeper-row">
-      <label for="keeperRoll">Quest Keeper roll</label>
-      <input id="keeperRoll" type="number" min="1" max="14" inputmode="numeric" placeholder="1–14">
-    </div>
+  <div class="history-title">Recent rolls</div>
+  <div class="history" id="history"></div>
 
-    <div class="compare-result" id="compareResult"></div>
-    <div class="history-title">Recent rolls</div>
-    <div class="history" id="history"></div>
-    <div class="lore-readout" id="loreReadout">Lore Points: 0</div>
-  </section>
+  <div class="lore-readout" id="loreReadout">Lore Points: 0</div>
+</section>
 
 </div>
 
 <script>
 (() => {
   const STORE = "d14_";
-  const $ = selector => document.querySelector(selector);
-  const $$ = selector => [...document.querySelectorAll(selector)];
+  const $ = s => document.querySelector(s);
+  const $$ = s => [...document.querySelectorAll(s)];
 
-  function save(key, value) {
+  function save(key,value) {
     try {
-      localStorage.setItem(STORE + key, value);
-    } catch (error) {
-      console.warn("Could not save:", key, error);
+      localStorage.setItem(STORE + key,value);
+    } catch(e) {
+      console.warn("Save failed:",key,e);
     }
   }
 
-  function load(key, fallback = "") {
+  function load(key,fallback="") {
     try {
       const value = localStorage.getItem(STORE + key);
       return value === null ? fallback : value;
-    } catch (error) {
+    } catch(e) {
       return fallback;
     }
   }
@@ -429,19 +440,19 @@ body {
 
   $$("[data-save]").forEach(field => {
     const key = field.dataset.save;
-    field.value = load(key, "");
+    field.value = load(key,"");
 
-    field.addEventListener("input", () => {
-      if (key === "items") {
-        const maxItems = load("fourth_item_slot", "false") === "true" ? 4 : 3;
+    field.addEventListener("input",() => {
+      if(key === "items") {
+        const max = load("fourth_item_slot","false") === "true" ? 4 : 3;
         const lines = field.value.split("\n");
 
-        if (lines.length > maxItems) {
-          field.value = lines.slice(0, maxItems).join("\n");
+        if(lines.length > max) {
+          field.value = lines.slice(0,max).join("\n");
         }
       }
 
-      save(key, field.value);
+      save(key,field.value);
     });
   });
 
@@ -449,13 +460,13 @@ body {
 
   const unlockButton = $("#unlockItem");
 
-  if (load("fourth_item_slot", "false") === "true") {
+  if(load("fourth_item_slot","false") === "true") {
     unlockButton.classList.add("unlocked");
     $("#itemsField").placeholder = "Item 1\nItem 2\nItem 3\nItem 4";
   }
 
-  unlockButton.addEventListener("click", () => {
-    save("fourth_item_slot", "true");
+  unlockButton.addEventListener("click",() => {
+    save("fourth_item_slot","true");
     unlockButton.classList.add("unlocked");
     $("#itemsField").placeholder = "Item 1\nItem 2\nItem 3\nItem 4";
   });
@@ -466,135 +477,129 @@ body {
   let activeBuffs = [];
 
   try {
-    const stored = JSON.parse(load("buffs", "[]"));
+    const stored = JSON.parse(load("buffs","[]"));
 
-    if (Array.isArray(stored)) {
+    if(Array.isArray(stored)) {
       activeBuffs = stored
-        .filter(value => Number.isInteger(value) && value >= 0 && value < 6)
-        .slice(0, 3);
+        .filter(v => Number.isInteger(v) && v >= 0 && v < 6)
+        .slice(0,3);
     }
-  } catch (error) {
+  } catch(e) {
     activeBuffs = [];
   }
 
-  buffs.forEach((buff, index) => {
+  buffs.forEach((buff,index) => {
     buff.checked = activeBuffs.includes(index);
 
-    buff.addEventListener("change", () => {
-      if (buff.checked && buffs.filter(item => item.checked).length > 3) {
+    buff.addEventListener("change",() => {
+      if(buff.checked && buffs.filter(b => b.checked).length > 3) {
         buff.checked = false;
         alert("You can only have 3 active buffs.");
       }
 
       activeBuffs = buffs
-        .map((item, i) => item.checked ? i : -1)
+        .map((b,i) => b.checked ? i : -1)
         .filter(i => i !== -1);
 
-      save("buffs", JSON.stringify(activeBuffs));
+      save("buffs",JSON.stringify(activeBuffs));
     });
   });
 
-  /* HEARTS: FOUR QUARTERS EACH */
-
-  const heartValues = [];
+  /* FOUR-QUARTER HEARTS */
 
   function getHeartValue(number) {
-    const current = load("health_" + number, null);
+    const current = load("health_" + number,null);
 
-    if (current !== null) {
-      const parsed = Number(current);
-      return Number.isFinite(parsed) ? Math.max(0, Math.min(4, parsed)) : 4;
+    if(current !== null) {
+      const n = Number(current);
+      return Number.isFinite(n) ? Math.max(0,Math.min(4,n)) : 4;
     }
 
-    const old = load("heart" + number, null);
+    const old = load("heart" + number,null);
 
-    if (old !== null) {
-      const parsed = Number(old);
-      const migrated = Number.isFinite(parsed) ? Math.max(0, Math.min(4, parsed)) : 4;
-      save("health_" + number, String(migrated));
+    if(old !== null) {
+      const n = Number(old);
+      const migrated = Number.isFinite(n) ? Math.max(0,Math.min(4,n)) : 4;
+      save("health_" + number,String(migrated));
       return migrated;
     }
 
     return 4;
   }
 
-  function heartSvg(value, number) {
-    const clipId = "heartClip" + number;
+  function heartSvg(value,number) {
+    const clip = "heartClip" + number;
     const path = "M50 88 C43 80 8 54 8 29 C8 12 20 4 34 4 C43 4 48 10 50 17 C53 10 59 4 68 4 C82 4 93 14 93 29 C93 54 60 80 50 88 Z";
 
     const quarters = [
-      { x: 0, y: 0 },
-      { x: 50, y: 0 },
-      { x: 0, y: 45 },
-      { x: 50, y: 45 }
+      {x:0,y:0},
+      {x:50,y:0},
+      {x:0,y:45},
+      {x:50,y:45}
     ];
 
     let fills = "";
 
-    quarters.forEach((q, index) => {
-      fills += `<rect x="${q.x}" y="${q.y}" width="50" height="45" fill="${index < value ? "#ed3333" : "#fff"}"/>`;
+    quarters.forEach((q,i) => {
+      fills += `<rect x="${q.x}" y="${q.y}" width="50" height="45" fill="${i < value ? "#ed3333" : "#fff"}"/>`;
     });
 
     return `
       <svg viewBox="0 0 100 92" aria-hidden="true">
         <defs>
-          <clipPath id="${clipId}">
+          <clipPath id="${clip}">
             <path d="${path}"/>
           </clipPath>
         </defs>
-        <g clip-path="url(#${clipId})">
+        <g clip-path="url(#${clip})">
           ${fills}
           <path d="M50 0 V92 M0 45 H100"
-                fill="none"
-                stroke="#8f1717"
-                stroke-width="4"/>
+                fill="none" stroke="#8f1717" stroke-width="4"/>
         </g>
-        <path d="${path}"
-              fill="none"
-              stroke="#8f1717"
-              stroke-width="4"
+        <path d="${path}" fill="none"
+              stroke="#8f1717" stroke-width="4"
               stroke-linejoin="round"/>
       </svg>`;
   }
 
   $$(".health-heart").forEach(button => {
     const number = Number(button.dataset.heart);
-    heartValues[number] = getHeartValue(number);
+    let value = getHeartValue(number);
 
     function draw() {
-      button.innerHTML = heartSvg(heartValues[number], number);
+      button.innerHTML = heartSvg(value,number);
     }
 
     draw();
 
-    button.addEventListener("click", () => {
-      heartValues[number] = (heartValues[number] + 1) % 5;
-      save("health_" + number, String(heartValues[number]));
+    button.addEventListener("click",() => {
+      value = (value + 1) % 5;
+      save("health_" + number,String(value));
       draw();
     });
   });
 
-  /* LORE POINTS: -14 TO +14 */
+  /* LORE POINTS: -14 THROUGH +14 */
 
   const loreTrack = $("#loreTrack");
-  let loreValue = Number(load("lore", "0"));
+  let loreValue = Number(load("lore","0"));
 
-  if (!Number.isInteger(loreValue) || loreValue < -14 || loreValue > 14) {
+  if(!Number.isInteger(loreValue) || loreValue < -14 || loreValue > 14) {
     loreValue = 0;
   }
 
   function drawLore() {
     loreTrack.innerHTML = "";
 
-    for (let value = -14; value <= 14; value++) {
+    for(let value = -14; value <= 14; value++) {
       const button = document.createElement("button");
       button.type = "button";
       button.className = "lore-point" + (value === loreValue ? " selected" : "");
-      button.setAttribute("aria-label", "Lore Points " + value);
+      button.setAttribute("aria-label","Lore Points " + value);
 
-      button.addEventListener("click", () => {
+      button.addEventListener("click",() => {
         loreValue = value;
-        save("lore", String(loreValue));
+        save("lore",String(loreValue));
         drawLore();
       });
 
@@ -611,14 +616,14 @@ body {
   let history = [];
 
   try {
-    const storedHistory = JSON.parse(load("history", "[]"));
+    const stored = JSON.parse(load("history","[]"));
 
-    if (Array.isArray(storedHistory)) {
-      history = storedHistory
-        .filter(value => Number.isInteger(value) && value >= 1 && value <= 14)
-        .slice(0, 50);
+    if(Array.isArray(stored)) {
+      history = stored
+        .filter(v => Number.isInteger(v) && v >= 1 && v <= 14)
+        .slice(0,50);
     }
-  } catch (error) {
+  } catch(e) {
     history = [];
   }
 
@@ -626,7 +631,7 @@ body {
     const container = $("#history");
     container.innerHTML = "";
 
-    history.slice(0, 10).forEach(value => {
+    history.slice(0,10).forEach(value => {
       const item = document.createElement("span");
       item.textContent = value;
       container.appendChild(item);
@@ -637,39 +642,39 @@ body {
 
   let lastRoll = null;
 
-  $("#rollButton").addEventListener("click", () => {
+  $("#rollButton").addEventListener("click",() => {
     lastRoll = Math.floor(Math.random() * 14) + 1;
     $("#rollDisplay").textContent = lastRoll;
 
     history.unshift(lastRoll);
-    history = history.slice(0, 50);
+    history = history.slice(0,50);
 
-    save("history", JSON.stringify(history));
+    save("history",JSON.stringify(history));
     drawHistory();
     compareRolls();
   });
 
   function compareRolls() {
-    const keeperInput = $("#keeperRoll");
-    const keeperValue = Number(keeperInput.value);
+    const keeper = $("#keeperRoll");
     const result = $("#compareResult");
+    const value = Number(keeper.value);
 
-    if (lastRoll === null || keeperInput.value === "") {
+    if(lastRoll === null || keeper.value === "") {
       result.textContent = "";
       return;
     }
 
-    if (!Number.isInteger(keeperValue) || keeperValue < 1 || keeperValue > 14) {
+    if(!Number.isInteger(value) || value < 1 || value > 14) {
       result.textContent = "Quest Keeper roll must be 1–14.";
       return;
     }
 
-    result.textContent = lastRoll >= keeperValue
+    result.textContent = lastRoll >= value
       ? "You win the roll!"
       : "Quest Keeper wins the roll.";
   }
 
-  $("#keeperRoll").addEventListener("input", compareRolls);
+  $("#keeperRoll").addEventListener("input",compareRolls);
 
 })();
 </script>
