@@ -1,0 +1,380 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>D14 Exact Coordinate Calibration</title>
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  padding: 18px;
+  background: #e9e6df;
+  color: #242424;
+  font-family: Arial, sans-serif;
+}
+
+h2 { margin: 0 0 8px; }
+
+.panel {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: #fff;
+  border: 1px solid #ccc;
+  border-radius: 10px;
+  padding: 14px;
+  margin-bottom: 14px;
+  box-shadow: 0 2px 8px #0002;
+}
+
+#target {
+  font-size: 21px;
+  font-weight: bold;
+  margin: 8px 0;
+}
+
+#instructions {
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+#coordinates {
+  font-family: monospace;
+  font-size: 17px;
+  margin: 8px 0;
+}
+
+button {
+  border: 0;
+  border-radius: 7px;
+  padding: 11px 15px;
+  margin: 4px 4px 4px 0;
+  font-size: 15px;
+  font-weight: bold;
+  cursor: pointer;
+  background: #252525;
+  color: white;
+}
+
+button:disabled {
+  opacity: .35;
+  cursor: default;
+}
+
+#confirm { background: #16713a; }
+#undo { background: #76521d; }
+#restart { background: #7b2929; }
+#copy { background: #174c83; }
+
+#progress {
+  height: 8px;
+  background: #ddd;
+  border-radius: 10px;
+  overflow: hidden;
+  margin-top: 10px;
+}
+
+#progressFill {
+  height: 100%;
+  width: 0%;
+  background: #188346;
+}
+
+#sheetScroll {
+  width: 100%;
+  overflow: auto;
+  background: #aaa;
+  border: 1px solid #888;
+  border-radius: 8px;
+  padding: 10px;
+}
+
+#sheetStage {
+  position: relative;
+  width: max-content;
+  margin: 0 auto;
+  line-height: 0;
+}
+
+#sheet {
+  display: block;
+  width: min(1000px, 85vw);
+  height: auto;
+  max-width: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+#crosshair {
+  display: none;
+  position: absolute;
+  width: 34px;
+  height: 34px;
+  border: 2px solid red;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  z-index: 5;
+}
+
+#crosshair::before,
+#crosshair::after {
+  content: "";
+  position: absolute;
+  background: red;
+}
+
+#crosshair::before {
+  width: 48px;
+  height: 2px;
+  left: -9px;
+  top: 14px;
+}
+
+#crosshair::after {
+  width: 2px;
+  height: 48px;
+  left: 14px;
+  top: -9px;
+}
+
+#output {
+  width: 100%;
+  min-height: 180px;
+  margin-top: 14px;
+  font-family: monospace;
+  font-size: 13px;
+  padding: 10px;
+}
+
+.small {
+  color: #666;
+  font-size: 12px;
+}
+</style>
+</head>
+<body>
+
+<div class="panel">
+  <h2>D14 Coordinate Calibration</h2>
+  <div id="instructions">
+    Click the exact center of the printed circle. Check the red crosshair.
+    If it's off, click again. Press Confirm when it's centered.
+  </div>
+
+  <div id="target">Loading...</div>
+  <div id="coordinates">X: --% &nbsp; Y: --%</div>
+
+  <button id="confirm" disabled>Confirm Point</button>
+  <button id="undo" disabled>Undo Last</button>
+  <button id="restart">Restart</button>
+  <button id="copy" disabled>Copy JSON</button>
+
+  <div id="progress">
+    <div id="progressFill"></div>
+  </div>
+  <div class="small" id="count">0 of 35 points confirmed</div>
+</div>
+
+<div id="sheetScroll">
+  <div id="sheetStage">
+    <img id="sheet" src="CharacterSheet%20(1).png" alt="D14 Character Sheet">
+    <div id="crosshair"></div>
+  </div>
+</div>
+
+<textarea id="output" placeholder="Your completed calibration JSON will appear here."></textarea>
+
+<script>
+const targets = [];
+
+for (let n = -14; n <= -1; n++) {
+  targets.push({ type: "lore", name: String(n) });
+}
+
+targets.push({
+  type: "zero",
+  name: "Neutral reset (triple tap)"
+});
+
+for (let n = 1; n <= 14; n++) {
+  targets.push({ type: "lore", name: "+" + n });
+}
+
+[
+  "Strength",
+  "Dexterity",
+  "Constitution",
+  "Intelligence",
+  "Charisma",
+  "Wisdom"
+].forEach(name => {
+  targets.push({ type: "buff", name });
+});
+
+const sheet = document.getElementById("sheet");
+const stage = document.getElementById("sheetStage");
+const crosshair = document.getElementById("crosshair");
+const targetLabel = document.getElementById("target");
+const coordinates = document.getElementById("coordinates");
+const confirmButton = document.getElementById("confirm");
+const undoButton = document.getElementById("undo");
+const restartButton = document.getElementById("restart");
+const copyButton = document.getElementById("copy");
+const output = document.getElementById("output");
+const countLabel = document.getElementById("count");
+const progressFill = document.getElementById("progressFill");
+
+let index = 0;
+let pending = null;
+let points = [];
+
+function updateDisplay() {
+  if (index >= targets.length) {
+    targetLabel.textContent = "Calibration complete!";
+    coordinates.textContent = "All 35 points confirmed.";
+    confirmButton.disabled = true;
+    copyButton.disabled = false;
+    countLabel.textContent = "35 of 35 points confirmed";
+    progressFill.style.width = "100%";
+    makeReport();
+    return;
+  }
+
+  const target = targets[index];
+  targetLabel.textContent =
+    (index + 1) + " / " + targets.length + "  |  " +
+    target.type.toUpperCase() + ": " + target.name;
+
+  coordinates.textContent = pending
+    ? "X: " + pending.x.toFixed(4) + "%   Y: " +
+      pending.y.toFixed(4) + "%"
+    : "Click the center of the printed circle.";
+
+  confirmButton.disabled = !pending;
+  copyButton.disabled = true;
+
+  countLabel.textContent =
+    index + " of " + targets.length + " points confirmed";
+
+  progressFill.style.width =
+    (index / targets.length * 100) + "%";
+}
+
+function placeCrosshair(x, y) {
+  pending = { x, y };
+
+  crosshair.style.left = x + "%";
+  crosshair.style.top = y + "%";
+  crosshair.style.display = "block";
+
+  updateDisplay();
+}
+
+sheet.addEventListener("click", event => {
+  if (index >= targets.length) return;
+
+  const rect = sheet.getBoundingClientRect();
+
+  const x = ((event.clientX - rect.left) / rect.width) * 100;
+  const y = ((event.clientY - rect.top) / rect.height) * 100;
+
+  if (x < 0 || x > 100 || y < 0 || y > 100) return;
+
+  placeCrosshair(x, y);
+});
+
+confirmButton.addEventListener("click", () => {
+  if (!pending || index >= targets.length) return;
+
+  const target = targets[index];
+
+  points.push({
+    type: target.type,
+    name: target.name,
+    x: Number(pending.x.toFixed(4)),
+    y: Number(pending.y.toFixed(4))
+  });
+
+  index++;
+  pending = null;
+  crosshair.style.display = "none";
+
+  updateDisplay();
+});
+
+undoButton.addEventListener("click", () => {
+  if (points.length === 0) return;
+
+  points.pop();
+  index = points.length;
+  pending = null;
+  crosshair.style.display = "none";
+
+  updateDisplay();
+});
+
+restartButton.addEventListener("click", () => {
+  if (!confirm("Clear all calibration points and start over?")) return;
+
+  index = 0;
+  points = [];
+  pending = null;
+  crosshair.style.display = "none";
+  output.value = "";
+  updateDisplay();
+});
+
+function makeReport() {
+  const report = {
+    calibrationVersion: 3,
+    sheet: "Wizard City D14",
+    coordinateUnit: "percentage of original sheet width and height",
+    points: points
+  };
+
+  output.value = JSON.stringify(report, null, 2);
+}
+
+copyButton.addEventListener("click", async () => {
+  makeReport();
+
+  try {
+    await navigator.clipboard.writeText(output.value);
+    copyButton.textContent = "Copied!";
+  } catch {
+    output.focus();
+    output.select();
+    document.execCommand("copy");
+    copyButton.textContent = "Copied!";
+  }
+});
+
+undoButton.addEventListener("click", () => {
+  undoButton.disabled = points.length === 0;
+});
+
+const originalUpdate = updateDisplay;
+updateDisplay = function() {
+  originalUpdate();
+  undoButton.disabled = points.length === 0;
+};
+
+sheet.addEventListener("load", updateDisplay);
+
+sheet.addEventListener("error", () => {
+  targetLabel.textContent = "Sheet image not found.";
+  coordinates.textContent =
+    "Put CharacterSheet (1).png in the same folder as calibrate.html.";
+});
+
+if (sheet.complete && sheet.naturalWidth > 0) {
+  updateDisplay();
+}
+</script>
+
+</body>
+</html>
