@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#eeeae4">
-<title>Wizard City D14 Calibration</title>
+<title>Wizard City D14</title>
 
 <style>
 * { box-sizing:border-box; }
@@ -18,24 +18,18 @@ body {
   font-family:Arial,sans-serif;
 }
 
-.app {
-  width:100%;
-  max-width:700px;
-  margin:auto;
-}
+.app { width:100%; max-width:700px; margin:auto; }
 
 .sheet-viewport {
   width:100%;
   overflow:auto;
   -webkit-overflow-scrolling:touch;
-  border-radius:3px;
+  border:1px solid #c9c0b2;
+  background:#ded8cc;
   touch-action:pan-x pan-y;
 }
 
-.sheet-stage {
-  position:relative;
-  width:100%;
-}
+.sheet-stage { position:relative; width:100%; }
 
 .sheet {
   position:absolute;
@@ -215,6 +209,40 @@ body {
 }
 .unlock-item.unlocked { display:none; }
 
+/* CALIBRATION MARKER */
+
+.cal-marker {
+  display:none;
+  position:absolute;
+  z-index:30;
+  width:24px;
+  height:24px;
+  margin:-12px 0 0 -12px;
+  border:2px solid #ff2525;
+  border-radius:50%;
+  pointer-events:none;
+  box-shadow:0 0 0 2px white,0 0 8px rgba(0,0,0,.7);
+}
+
+.cal-marker::before,
+.cal-marker::after {
+  content:"";
+  position:absolute;
+  background:#ff2525;
+}
+.cal-marker::before {
+  width:2px;
+  height:34px;
+  left:9px;
+  top:-7px;
+}
+.cal-marker::after {
+  height:2px;
+  width:34px;
+  top:9px;
+  left:-7px;
+}
+
 /* ROLLER */
 
 .roller {
@@ -270,14 +298,12 @@ body {
   font-size:16px;
   text-align:center;
 }
-
 .compare-result {
   min-height:24px;
   margin-top:8px;
   text-align:center;
   font-weight:bold;
 }
-
 .history-title { margin:18px 0 7px; font-weight:bold; }
 .history { display:flex; flex-wrap:wrap; gap:6px; }
 .history span {
@@ -290,7 +316,7 @@ body {
 }
 .lore-readout { margin-top:12px; text-align:center; font-weight:bold; }
 
-/* CALIBRATION CONTROLS */
+/* CALIBRATION PANEL */
 
 .calibration-panel {
   margin-top:14px;
@@ -311,6 +337,33 @@ body {
   line-height:1.45;
   color:#514a40;
   margin-bottom:12px;
+}
+
+.target-card {
+  padding:16px 10px;
+  border-radius:10px;
+  background:#e9e4d9;
+  text-align:center;
+  margin:12px 0;
+}
+
+.target-label {
+  font-size:12px;
+  text-transform:uppercase;
+  letter-spacing:1px;
+  color:#625744;
+}
+
+.target-name {
+  font-size:30px;
+  font-weight:bold;
+  margin:5px 0;
+  color:#29231c;
+}
+
+.target-instruction {
+  font-size:13px;
+  line-height:1.4;
 }
 
 .zoom-row {
@@ -336,11 +389,8 @@ body {
 
 .cal-button.secondary { background:#625744; }
 .cal-button.danger { background:#873c32; }
-
-.cal-button:disabled {
-  opacity:.45;
-  cursor:not-allowed;
-}
+.cal-button.confirm { background:#28713c; }
+.cal-button:disabled { opacity:.4; cursor:not-allowed; }
 
 .cal-actions {
   display:flex;
@@ -366,7 +416,6 @@ body {
   background:#ded8cc;
   margin-top:8px;
 }
-
 .cal-progress-fill {
   width:0;
   height:100%;
@@ -409,7 +458,6 @@ body {
 
       <input class="field craft" data-save="craft" placeholder="Craft">
       <input class="field name" data-save="name" placeholder="Character Name">
-
       <input class="field magick" data-save="magick" inputmode="numeric" placeholder="0">
       <input class="field skill" data-save="skill" inputmode="numeric" placeholder="0">
       <input class="field combat" data-save="combat" inputmode="numeric" placeholder="0">
@@ -427,52 +475,56 @@ body {
       <input class="buff b6" type="checkbox" data-buff="5" aria-label="Wisdom buff">
 
       <div class="heart-cover"></div>
-
       <button class="health-heart h1" data-heart="1" type="button" aria-label="Health heart one"></button>
       <button class="health-heart h2" data-heart="2" type="button" aria-label="Health heart two"></button>
       <button class="health-heart h3" data-heart="3" type="button" aria-label="Health heart three"></button>
 
       <div class="lore-track" id="loreTrack" aria-label="Lore Points"></div>
+      <div class="cal-marker" id="calMarker"></div>
 
     </div>
   </div>
 </div>
 
 <section class="calibration-panel">
-  <h2>Sheet Calibration</h2>
+  <h2>Precision Calibration</h2>
 
   <div class="calibration-note">
-    First calibrate all 29 Lore Point circles, from -14 to +14.
-    Then calibrate the six buff circles. Zoom in before tapping if needed.
-    Tap the exact center of each printed circle.
+    This time, every point has its own confirmation. Tap the printed circle, inspect the red crosshair, then press Confirm. If the crosshair is off-center, tap again before confirming.
+  </div>
+
+  <div class="target-card">
+    <div class="target-label" id="targetLabel">Ready</div>
+    <div class="target-name" id="targetName">Not started</div>
+    <div class="target-instruction" id="targetInstruction">Press Start Calibration to begin.</div>
   </div>
 
   <div class="zoom-row">
     <label for="zoomControl">Zoom</label>
-    <input id="zoomControl" type="range" min="1" max="3" step=".1" value="1">
+    <input id="zoomControl" type="range" min="1" max="4" step=".1" value="1">
     <strong id="zoomValue">1.0×</strong>
     <button class="cal-button secondary" id="resetZoom" type="button">Reset</button>
   </div>
 
   <div class="cal-status" id="calStatus">
-    Normal mode. Your sheet is ready.
+    Normal mode.
     <div class="cal-progress"><div class="cal-progress-fill" id="calProgress"></div></div>
   </div>
 
   <div class="cal-actions">
     <button class="cal-button" id="startCalibration" type="button">Start Calibration</button>
-    <button class="cal-button secondary" id="undoCalibration" type="button" disabled>Undo Last</button>
+    <button class="cal-button confirm" id="confirmPoint" type="button" disabled>Confirm Point</button>
+    <button class="cal-button secondary" id="undoCalibration" type="button" disabled>Undo</button>
     <button class="cal-button danger" id="restartCalibration" type="button" disabled>Restart</button>
     <button class="cal-button secondary" id="finishCalibration" type="button" disabled>Finish</button>
   </div>
 
   <div class="calibration-help" id="calHelp">
-    When calibration is active, taps on the sheet record a coordinate instead of changing your character sheet.
-    Use the zoom slider, then scroll the enlarged sheet to reach each point.
+    Calibration order: Lore Points -14 through +14, followed by Strength, Dexterity, Constitution, Intelligence, Charisma, and Wisdom.
   </div>
 
   <textarea class="coordinate-output" id="coordinateOutput"
-    placeholder="Your completed calibration coordinates will appear here."
+    placeholder="Completed coordinates will appear here."
     readonly></textarea>
 
   <div class="cal-actions">
@@ -482,9 +534,7 @@ body {
 
 <section class="roller">
   <h2>D14 ROLLER</h2>
-
   <div class="roll-display" id="rollDisplay">14</div>
-
   <button class="roll-button" id="rollButton" type="button">ROLL D14</button>
 
   <div class="keeper-row">
@@ -493,10 +543,8 @@ body {
   </div>
 
   <div class="compare-result" id="compareResult"></div>
-
   <div class="history-title">Recent rolls</div>
   <div class="history" id="history"></div>
-
   <div class="lore-readout" id="loreReadout">Lore Points: 0</div>
 </section>
 
@@ -551,7 +599,7 @@ body {
     $("#itemsField").placeholder = "Item 1\nItem 2\nItem 3\nItem 4";
   });
 
-  /* BUFFS: MAXIMUM THREE */
+  /* BUFFS */
 
   const buffs = $$(".buff");
   let activeBuffs = [];
@@ -559,9 +607,7 @@ body {
   try {
     const stored = JSON.parse(load("buffs","[]"));
     if(Array.isArray(stored)) {
-      activeBuffs = stored
-        .filter(v => Number.isInteger(v) && v >= 0 && v < 6)
-        .slice(0,3);
+      activeBuffs = stored.filter(v => Number.isInteger(v) && v >= 0 && v < 6).slice(0,3);
     }
   } catch(e) { activeBuffs = []; }
 
@@ -574,15 +620,12 @@ body {
         alert("You can only have 3 active buffs.");
       }
 
-      activeBuffs = buffs
-        .map((b,i) => b.checked ? i : -1)
-        .filter(i => i !== -1);
-
+      activeBuffs = buffs.map((b,i) => b.checked ? i : -1).filter(i => i !== -1);
       save("buffs",JSON.stringify(activeBuffs));
     });
   });
 
-  /* FOUR-QUARTER HEARTS */
+  /* HEARTS */
 
   function getHeartValue(number) {
     const current = load("health_" + number,null);
@@ -607,9 +650,7 @@ body {
   function heartSvg(value,number) {
     const clip = "heartClip" + number;
     const path = "M50 88 C43 80 8 54 8 29 C8 12 20 4 34 4 C43 4 48 10 50 17 C53 10 59 4 68 4 C82 4 93 14 93 29 C93 54 60 80 50 88 Z";
-    const quarters = [
-      {x:0,y:0},{x:50,y:0},{x:0,y:45},{x:50,y:45}
-    ];
+    const quarters = [{x:0,y:0},{x:50,y:0},{x:0,y:45},{x:50,y:45}];
 
     let fills = "";
     quarters.forEach((q,i) => {
@@ -641,14 +682,12 @@ body {
     });
   });
 
-  /* LORE POINTS */
+  /* LORE */
 
   const loreTrack = $("#loreTrack");
   let loreValue = Number(load("lore","0"));
 
-  if(!Number.isInteger(loreValue) || loreValue < -14 || loreValue > 14) {
-    loreValue = 0;
-  }
+  if(!Number.isInteger(loreValue) || loreValue < -14 || loreValue > 14) loreValue = 0;
 
   function drawLore() {
     loreTrack.innerHTML = "";
@@ -673,23 +712,20 @@ body {
 
   drawLore();
 
-  /* D14 ROLLER */
+  /* ROLLER */
 
   let history = [];
 
   try {
     const stored = JSON.parse(load("history","[]"));
     if(Array.isArray(stored)) {
-      history = stored
-        .filter(v => Number.isInteger(v) && v >= 1 && v <= 14)
-        .slice(0,50);
+      history = stored.filter(v => Number.isInteger(v) && v >= 1 && v <= 14).slice(0,50);
     }
   } catch(e) { history = []; }
 
   function drawHistory() {
     const container = $("#history");
     container.innerHTML = "";
-
     history.slice(0,10).forEach(value => {
       const item = document.createElement("span");
       item.textContent = value;
@@ -726,26 +762,29 @@ body {
       return;
     }
 
-    result.textContent = lastRoll >= value
-      ? "You win the roll!"
-      : "Quest Keeper wins the roll.";
+    result.textContent = lastRoll >= value ? "You win the roll!" : "Quest Keeper wins the roll.";
   }
 
   $("#keeperRoll").addEventListener("input",compareRolls);
 
-  /* ZOOM MODE */
+  /* ZOOM */
 
   const viewport = $("#sheetViewport");
   const stage = $("#sheetStage");
   const sheet = $("#characterSheet");
   const zoomControl = $("#zoomControl");
   const zoomValue = $("#zoomValue");
+
   let zoom = 1;
+  let baseWidth = 0;
+  let baseHeight = 0;
 
   function updateZoom() {
+    const oldZoom = zoom;
     zoom = Number(zoomControl.value);
-    const baseWidth = viewport.clientWidth;
-    const baseHeight = baseWidth * 4 / 3;
+
+    baseWidth = viewport.clientWidth;
+    baseHeight = baseWidth * 4 / 3;
 
     sheet.style.width = baseWidth + "px";
     sheet.style.height = baseHeight + "px";
@@ -753,7 +792,18 @@ body {
 
     stage.style.width = (baseWidth * zoom) + "px";
     stage.style.height = (baseHeight * zoom) + "px";
+
     zoomValue.textContent = zoom.toFixed(1) + "×";
+
+    if(oldZoom !== zoom && oldZoom > 0) {
+      const centerX = (viewport.scrollLeft + viewport.clientWidth / 2) / oldZoom;
+      const centerY = (viewport.scrollTop + viewport.clientHeight / 2) / oldZoom;
+
+      requestAnimationFrame(() => {
+        viewport.scrollLeft = Math.max(0,centerX * zoom - viewport.clientWidth / 2);
+        viewport.scrollTop = Math.max(0,centerY * zoom - viewport.clientHeight / 2);
+      });
+    }
   }
 
   zoomControl.addEventListener("input",updateZoom);
@@ -767,92 +817,116 @@ body {
   window.addEventListener("resize",updateZoom);
   updateZoom();
 
-  /* TEMPORARY CALIBRATION SYSTEM */
+  /* CALIBRATION */
 
-  const loreNames = Array.from({length:29},(_,i) => ({
-    type:"lore",
-    name:String(i - 14)
-  }));
+  const targets = [
+    ...Array.from({length:29},(_,i) => ({
+      type:"lore",
+      name:String(i - 14),
+      label:"Lore Point"
+    })),
+    ...["Strength","Dexterity","Constitution","Intelligence","Charisma","Wisdom"]
+      .map(name => ({type:"buff",name,label:"Buff"}))
+  ];
 
-  const buffNames = [
-    "Strength",
-    "Dexterity",
-    "Constitution",
-    "Intelligence",
-    "Charisma",
-    "Wisdom"
-  ].map(name => ({type:"buff",name}));
+  let points = [];
+  let active = false;
+  let finished = false;
+  let preview = null;
 
-  const targets = [...loreNames,...buffNames];
-
-  let calibration = [];
-  let calibrationActive = false;
-  let calibrationFinished = false;
-
+  const marker = $("#calMarker");
+  const targetLabel = $("#targetLabel");
+  const targetName = $("#targetName");
+  const targetInstruction = $("#targetInstruction");
   const status = $("#calStatus");
   const progress = $("#calProgress");
   const output = $("#coordinateOutput");
+
+  const startButton = $("#startCalibration");
+  const confirmButton = $("#confirmPoint");
   const undoButton = $("#undoCalibration");
   const restartButton = $("#restartCalibration");
   const finishButton = $("#finishCalibration");
   const copyButton = $("#copyCoordinates");
-  const startButton = $("#startCalibration");
-  const help = $("#calHelp");
 
-  function currentTarget() {
-    return targets[calibration.length];
+  function setStatus(message) {
+    status.firstChild.textContent = message;
   }
 
-  function updateCalibrationUI() {
-    const count = calibration.length;
+  function currentTarget() {
+    return targets[points.length];
+  }
+
+  function updateUI() {
+    const count = points.length;
     const total = targets.length;
     progress.style.width = (count / total * 100) + "%";
 
-    undoButton.disabled = count === 0 || !calibrationActive;
-    restartButton.disabled = count === 0 || !calibrationActive;
-    finishButton.disabled = count !== total || !calibrationActive;
-    copyButton.disabled = !calibrationFinished;
-    startButton.disabled = calibrationActive;
+    undoButton.disabled = !active || count === 0;
+    restartButton.disabled = !active || count === 0;
+    confirmButton.disabled = !active || !preview;
+    finishButton.disabled = !active || count !== total;
+    copyButton.disabled = !finished;
+    startButton.disabled = active;
 
-    if(calibrationFinished) {
-      status.firstChild.textContent = "Calibration complete! All 35 points recorded.";
-      help.textContent = "Copy the coordinates below and send them back to me. I’ll use them to build the permanent alignment into your sheet.";
+    if(finished) {
+      targetLabel.textContent = "Calibration complete";
+      targetName.textContent = "35 / 35";
+      targetInstruction.textContent = "All coordinates recorded. Copy the report below.";
+      setStatus("All 35 points confirmed.");
       return;
     }
 
-    if(!calibrationActive) {
-      status.firstChild.textContent = "Normal mode. Your sheet is ready.";
+    if(!active) {
+      targetLabel.textContent = "Ready";
+      targetName.textContent = "Not started";
+      targetInstruction.textContent = "Press Start Calibration to begin.";
+      setStatus("Normal mode.");
       return;
     }
 
-    if(count < total) {
-      const target = currentTarget();
-      const label = target.type === "lore"
-        ? "Lore Point " + target.name
-        : target.name + " buff";
-
-      status.firstChild.textContent =
-        "Point " + (count + 1) + " of " + total + ": Tap the center of " + label + ".";
+    if(count >= total) {
+      targetLabel.textContent = "All points recorded";
+      targetName.textContent = "35 / 35";
+      targetInstruction.textContent = "Press Finish to create your coordinate report.";
+      setStatus("Calibration points complete.");
+      return;
     }
 
-    if(count === total) {
-      status.firstChild.textContent = "All points recorded. Press Finish to create your coordinate report.";
+    const target = currentTarget();
+
+    targetLabel.textContent =
+      (target.type === "lore" ? "LORE POINT" : "BUFF") +
+      " · " + (count + 1) + " OF " + total;
+
+    targetName.textContent = target.name;
+
+    if(preview) {
+      targetInstruction.textContent =
+        "Crosshair placed. Check it carefully, then Confirm Point. Tap again to adjust.";
+      setStatus("Position preview. Confirm only when the crosshair is centered.");
+    } else {
+      targetInstruction.textContent =
+        "Zoom and scroll to the printed circle. Tap its exact center once.";
+      setStatus("Waiting for your tap: " + target.name);
     }
   }
 
   function startCalibration() {
-    calibration = [];
-    calibrationActive = true;
-    calibrationFinished = false;
+    points = [];
+    preview = null;
+    active = true;
+    finished = false;
     output.value = "";
+    marker.style.display = "none";
     viewport.scrollTo({left:0,top:0,behavior:"smooth"});
-    updateCalibrationUI();
+    updateUI();
   }
 
   startButton.addEventListener("click",startCalibration);
 
-  function recordTap(event) {
-    if(!calibrationActive || calibration.length >= targets.length) return;
+  function recordPreview(event) {
+    if(!active || points.length >= targets.length) return;
 
     event.preventDefault();
     event.stopPropagation();
@@ -860,74 +934,98 @@ body {
 
     const rect = sheet.getBoundingClientRect();
 
+    /* Rect is the visible, zoomed sheet. Normalize to 0–100%. */
     const x = ((event.clientX - rect.left) / rect.width) * 100;
     const y = ((event.clientY - rect.top) / rect.height) * 100;
 
     if(x < 0 || x > 100 || y < 0 || y > 100) return;
 
-    const target = currentTarget();
-
-    calibration.push({
-      type:target.type,
-      name:target.name,
+    preview = {
       x:Number(x.toFixed(4)),
       y:Number(y.toFixed(4))
-    });
+    };
 
-    updateCalibrationUI();
+    marker.style.left = preview.x + "%";
+    marker.style.top = preview.y + "%";
+    marker.style.display = "block";
+
+    updateUI();
   }
 
-  sheet.addEventListener("pointerdown",recordTap,true);
+  sheet.addEventListener("pointerdown",recordPreview,true);
 
   sheet.addEventListener("click",event => {
-    if(calibrationActive) {
+    if(active) {
       event.preventDefault();
       event.stopPropagation();
       if(event.stopImmediatePropagation) event.stopImmediatePropagation();
     }
   },true);
 
+  confirmButton.addEventListener("click",() => {
+    if(!active || !preview || points.length >= targets.length) return;
+
+    const target = currentTarget();
+
+    points.push({
+      type:target.type,
+      name:target.name,
+      x:preview.x,
+      y:preview.y
+    });
+
+    preview = null;
+    marker.style.display = "none";
+    updateUI();
+  });
+
   undoButton.addEventListener("click",() => {
-    if(!calibrationActive || calibration.length === 0) return;
-    calibration.pop();
-    updateCalibrationUI();
+    if(!active || points.length === 0) return;
+    points.pop();
+    preview = null;
+    marker.style.display = "none";
+    updateUI();
   });
 
   restartButton.addEventListener("click",() => {
-    if(!calibrationActive) return;
-    if(!confirm("Clear all calibration points and start again?")) return;
-    calibration = [];
+    if(!active) return;
+    if(!confirm("Clear all confirmed points and start again?")) return;
+
+    points = [];
+    preview = null;
+    marker.style.display = "none";
     output.value = "";
-    updateCalibrationUI();
+    updateUI();
   });
 
-  function createReport() {
-    const report = {
-      calibrationVersion:1,
+  function makeReport() {
+    return JSON.stringify({
+      calibrationVersion:2,
       sheet:"Wizard City D14",
       coordinateUnit:"percentage of original sheet width and height",
-      points:calibration
-    };
-
-    return JSON.stringify(report,null,2);
+      points:points
+    },null,2);
   }
 
   finishButton.addEventListener("click",() => {
-    if(calibration.length !== targets.length) return;
+    if(!active || points.length !== targets.length) return;
 
-    calibrationActive = false;
-    calibrationFinished = true;
-    output.value = createReport();
+    active = false;
+    finished = true;
+    preview = null;
+    marker.style.display = "none";
+
+    output.value = makeReport();
 
     try {
-      localStorage.setItem(STORE + "temporary_calibration",output.value);
+      localStorage.setItem(STORE + "temporary_calibration_v2",output.value);
     } catch(e) {}
 
-    updateCalibrationUI();
+    updateUI();
   });
 
   copyButton.addEventListener("click",async() => {
-    if(!calibrationFinished) return;
+    if(!finished) return;
 
     try {
       await navigator.clipboard.writeText(output.value);
@@ -941,7 +1039,7 @@ body {
     }
   });
 
-  updateCalibrationUI();
+  updateUI();
 
 })();
 </script>
