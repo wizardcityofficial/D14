@@ -122,15 +122,6 @@ body {
   box-shadow:0 0 2px rgba(0,0,0,.35);
 }
 
-/* Individually calibrated buff centers */
-
-.b1 { left:74.5926%; top:34.5%; }
-.b2 { left:72.2815%; top:40.3222%; }
-.b3 { left:70.2586%; top:45.4849%; }
-.b4 { left:71.2756%; top:51.2055%; }
-.b5 { left:75.9157%; top:56.3541%; }
-.b6 { left:77.5048%; top:61.9317%; }
-
 /* HEARTS */
 
 .heart-cover {
@@ -178,17 +169,15 @@ body {
 }
 
 .lore-point.selected::after {
-  background:#7b3e9b;
-  box-shadow:0 0 2px #321344;
+  background:#000;
+  box-shadow:0 0 2px #222;
 }
 
-/* INVISIBLE ZERO RESET AREA */
+/* ZERO RESET */
 
 .zero-reset {
   position:absolute;
   z-index:10;
-  left:50.4725%;
-  top:96.0306%;
   width:4.5%;
   height:4.5%;
   transform:translate(-50%,-50%);
@@ -215,6 +204,143 @@ body {
   cursor:pointer;
 }
 .unlock-item.unlocked { display:none; }
+
+/* CALIBRATION */
+
+.calibration-launch {
+  display:block;
+  width:100%;
+  margin-top:10px;
+  padding:13px;
+  border:2px solid #514332;
+  border-radius:8px;
+  background:#514332;
+  color:white;
+  font-size:15px;
+  font-weight:bold;
+  cursor:pointer;
+}
+
+.calibration-panel {
+  display:none;
+  margin-top:10px;
+  padding:14px;
+  border:2px solid #514332;
+  border-radius:10px;
+  background:#fffdf8;
+}
+
+.calibration-panel.open { display:block; }
+
+.calibration-panel h3 {
+  margin:0 0 8px;
+  font-family:Georgia,serif;
+}
+
+.calibration-help {
+  font-size:13px;
+  line-height:1.45;
+  color:#554c40;
+}
+
+.calibration-target {
+  margin:12px 0 7px;
+  font-size:19px;
+  font-weight:bold;
+}
+
+.calibration-coordinates {
+  margin:7px 0 12px;
+  font-family:monospace;
+  font-size:15px;
+}
+
+.calibration-actions {
+  display:flex;
+  flex-wrap:wrap;
+  gap:6px;
+}
+
+.calibration-actions button {
+  padding:10px 12px;
+  border:0;
+  border-radius:6px;
+  background:#514332;
+  color:white;
+  font-weight:bold;
+  cursor:pointer;
+}
+
+.calibration-actions .confirm-calibration { background:#176b38; }
+.calibration-actions .undo-calibration { background:#76521d; }
+.calibration-actions .export-calibration { background:#174c83; }
+
+.calibration-progress {
+  height:8px;
+  margin-top:12px;
+  background:#ddd;
+  border-radius:8px;
+  overflow:hidden;
+}
+
+.calibration-progress-fill {
+  width:0;
+  height:100%;
+  background:#188346;
+}
+
+.calibration-count {
+  margin-top:5px;
+  font-size:12px;
+  color:#666;
+}
+
+.calibration-output {
+  display:none;
+  width:100%;
+  min-height:180px;
+  margin-top:12px;
+  padding:9px;
+  font-family:monospace;
+  font-size:12px;
+}
+
+.sheet.calibrating {
+  cursor:crosshair;
+}
+
+.calibration-crosshair {
+  display:none;
+  position:absolute;
+  z-index:30;
+  width:34px;
+  height:34px;
+  border:2px solid red;
+  border-radius:50%;
+  transform:translate(-50%,-50%);
+  pointer-events:none;
+}
+
+.calibration-crosshair::before,
+.calibration-crosshair::after {
+  content:"";
+  position:absolute;
+  background:red;
+}
+
+.calibration-crosshair::before {
+  width:48px;
+  height:2px;
+  left:-9px;
+  top:14px;
+}
+
+.calibration-crosshair::after {
+  width:2px;
+  height:48px;
+  left:14px;
+  top:-9px;
+}
 
 /* ROLLER */
 
@@ -327,15 +453,48 @@ body {
 
     <div id="lorePoints"></div>
 
-    <button
-      class="zero-reset"
-      id="zeroReset"
-      type="button"
-      aria-label="Triple tap to reset Lore Points to zero">
-    </button>
+    <button class="zero-reset" id="zeroReset" type="button"
+      aria-label="Triple tap to reset Lore Points to zero"></button>
 
+    <div class="calibration-crosshair" id="calibrationCrosshair"></div>
   </div>
 </div>
+
+<button class="calibration-launch" id="calibrationLaunch" type="button">
+  CALIBRATE SHEET
+</button>
+
+<section class="calibration-panel" id="calibrationPanel">
+  <h3>Sheet Calibration</h3>
+  <div class="calibration-help">
+    Select a point below, then click the exact center of its printed circle
+    on the character sheet. Check the red crosshair. Click again to adjust
+    it if needed, then press Confirm. Your positions save automatically.
+  </div>
+
+  <div class="calibration-target" id="calibrationTarget">
+    Ready to calibrate
+  </div>
+
+  <div class="calibration-coordinates" id="calibrationCoordinates">
+    X: --% &nbsp; Y: --%
+  </div>
+
+  <div class="calibration-actions">
+    <button class="confirm-calibration" id="confirmCalibration" type="button" disabled>Confirm Point</button>
+    <button class="undo-calibration" id="undoCalibration" type="button" disabled>Undo</button>
+    <button id="exitCalibration" type="button">Finish</button>
+    <button class="export-calibration" id="exportCalibration" type="button">Export JSON</button>
+  </div>
+
+  <div class="calibration-progress">
+    <div class="calibration-progress-fill" id="calibrationProgressFill"></div>
+  </div>
+  <div class="calibration-count" id="calibrationCount">0 of 35 points confirmed</div>
+
+  <textarea class="calibration-output" id="calibrationOutput"
+    readonly placeholder="Your calibration JSON will appear here."></textarea>
+</section>
 
 <section class="roller">
   <h2>D14 ROLLER</h2>
@@ -487,38 +646,62 @@ body {
     });
   });
 
-  /* INDIVIDUALLY CALIBRATED LORE POINTS */
+  /* DEFAULT CALIBRATION */
 
-  const loreCoordinates = [
-    [-14,12.3831,97.6245],
-    [-13,15.2276,97.5755],
-    [-12,17.6797,97.5755],
-    [-11,20.5895,97.5019],
-    [-10,23.3686,97.5264],
-    [-9,26.1149,97.4774],
-    [-8,28.9594,97.5755],
-    [-7,31.7711,97.7716],
-    [-6,34.6810,97.4283],
-    [-5,37.4600,97.3548],
-    [-4,40.2391,97.4283],
-    [-3,43.1489,97.5755],
-    [-2,45.8299,97.6490],
-    [-1,48.6743,97.5264],
-    [1,52.5323,97.5510],
-    [2,55.2133,97.4774],
-    [3,58.2104,97.4444],
-    [4,60.9126,97.4622],
-    [5,63.6148,97.5333],
-    [6,66.5778,97.5689],
-    [7,69.1852,97.6222],
-    [8,71.9822,97.4622],
-    [9,74.8504,97.4978],
-    [10,77.5289,97.6044],
-    [11,80.6578,97.5867],
-    [12,83.2652,97.6578],
-    [13,85.9674,97.5689],
-    [14,88.8593,97.5867]
+  const defaultLore = [
+    [-14,12.3831,97.6245],[-13,15.2276,97.5755],
+    [-12,17.6797,97.5755],[-11,20.5895,97.5019],
+    [-10,23.3686,97.5264],[-9,26.1149,97.4774],
+    [-8,28.9594,97.5755],[-7,31.7711,97.7716],
+    [-6,34.6810,97.4283],[-5,37.4600,97.3548],
+    [-4,40.2391,97.4283],[-3,43.1489,97.5755],
+    [-2,45.8299,97.6490],[-1,48.6743,97.5264],
+    [1,52.5323,97.5510],[2,55.2133,97.4774],
+    [3,58.2104,97.4444],[4,60.9126,97.4622],
+    [5,63.6148,97.5333],[6,66.5778,97.5689],
+    [7,69.1852,97.6222],[8,71.9822,97.4622],
+    [9,74.8504,97.4978],[10,77.5289,97.6044],
+    [11,80.6578,97.5867],[12,83.2652,97.6578],
+    [13,85.9674,97.5689],[14,88.8593,97.5867]
   ];
+
+  const defaultBuffs = [
+    ["Strength",74.5926,34.5],
+    ["Dexterity",72.2815,40.3222],
+    ["Constitution",70.2586,45.4849],
+    ["Intelligence",71.2756,51.2055],
+    ["Charisma",75.9157,56.3541],
+    ["Wisdom",77.5048,61.9317]
+  ];
+
+  const defaultZero = {x:50.4725,y:96.0306};
+
+  let calibration = {
+    lore: {},
+    buffs: {},
+    zero: {...defaultZero}
+  };
+
+  defaultLore.forEach(([value,x,y]) => {
+    calibration.lore[String(value)] = {x,y};
+  });
+
+  defaultBuffs.forEach(([name,x,y],i) => {
+    calibration.buffs[String(i)] = {name,x,y};
+  });
+
+  try {
+    const stored = JSON.parse(load("sheet_calibration","null"));
+    if(stored && stored.lore && stored.buffs && stored.zero) {
+      calibration = stored;
+    }
+  } catch(e) {}
+
+  function saveCalibration() {
+    save("sheet_calibration",JSON.stringify(calibration));
+  }
+
+  /* LORE POINTS */
 
   const loreContainer = $("#lorePoints");
   let loreValue = Number(load("lore","0"));
@@ -530,16 +713,18 @@ body {
   function drawLore() {
     loreContainer.innerHTML = "";
 
-    loreCoordinates.forEach(([value,x,y]) => {
+    defaultLore.forEach(([value]) => {
+      const pos = calibration.lore[String(value)];
       const button = document.createElement("button");
 
       button.type = "button";
       button.className = "lore-point" + (value === loreValue ? " selected" : "");
-      button.style.left = x + "%";
-      button.style.top = y + "%";
+      button.style.left = pos.x + "%";
+      button.style.top = pos.y + "%";
       button.setAttribute("aria-label","Lore Points " + value);
 
       button.addEventListener("click",() => {
+        if(calibrationMode) return;
         loreValue = value;
         save("lore",String(loreValue));
         drawLore();
@@ -551,17 +736,33 @@ body {
     $("#loreReadout").textContent = "Lore Points: " + loreValue;
   }
 
-  drawLore();
+  function applyBuffPositions() {
+    buffs.forEach((buff,index) => {
+      const pos = calibration.buffs[String(index)];
+      buff.style.left = pos.x + "%";
+      buff.style.top = pos.y + "%";
+    });
+  }
 
-  /* ZERO: TRIPLE-TAP RESET */
+  function applyZeroPosition() {
+    $("#zeroReset").style.left = calibration.zero.x + "%";
+    $("#zeroReset").style.top = calibration.zero.y + "%";
+  }
+
+  drawLore();
+  applyBuffPositions();
+  applyZeroPosition();
+
+  /* ZERO TRIPLE TAP */
 
   const zeroReset = $("#zeroReset");
   let zeroTapCount = 0;
   let zeroTapTimer = null;
 
   zeroReset.addEventListener("click",() => {
-    zeroTapCount++;
+    if(calibrationMode) return;
 
+    zeroTapCount++;
     clearTimeout(zeroTapTimer);
 
     if(zeroTapCount >= 3) {
@@ -576,6 +777,226 @@ body {
       zeroTapCount = 0;
     },900);
   });
+
+  /* CALIBRATION TOOL */
+
+  const sheet = $("#characterSheet");
+  const panel = $("#calibrationPanel");
+  const crosshair = $("#calibrationCrosshair");
+  const launchButton = $("#calibrationLaunch");
+  const confirmButton = $("#confirmCalibration");
+  const undoButton = $("#undoCalibration");
+  const targetLabel = $("#calibrationTarget");
+  const coordinateLabel = $("#calibrationCoordinates");
+  const progressFill = $("#calibrationProgressFill");
+  const countLabel = $("#calibrationCount");
+  const output = $("#calibrationOutput");
+
+  const targets = [];
+
+  defaultLore.filter(([value]) => value < 0).forEach(([value]) => {
+    targets.push({type:"lore",key:String(value),name:String(value)});
+  });
+
+  targets.push({type:"zero",key:"zero",name:"Neutral reset (triple tap)"});
+
+  defaultLore.filter(([value]) => value > 0).forEach(([value]) => {
+    targets.push({type:"lore",key:String(value),name:"+" + value});
+  });
+
+  defaultBuffs.forEach(([name],index) => {
+    targets.push({type:"buff",key:String(index),name});
+  });
+
+  let calibrationMode = false;
+  let calibrationIndex = 0;
+  let pendingPosition = null;
+  let confirmedTargets = [];
+
+  function currentPosition(target) {
+    if(target.type === "zero") return calibration.zero;
+    if(target.type === "buff") return calibration.buffs[target.key];
+    return calibration.lore[target.key];
+  }
+
+  function setPosition(target,pos) {
+    if(target.type === "zero") calibration.zero = pos;
+    else if(target.type === "buff") calibration.buffs[target.key] = pos;
+    else calibration.lore[target.key] = pos;
+
+    saveCalibration();
+    drawLore();
+    applyBuffPositions();
+    applyZeroPosition();
+  }
+
+  function updateCalibrationDisplay() {
+    if(calibrationIndex >= targets.length) {
+      targetLabel.textContent = "Calibration complete!";
+      coordinateLabel.textContent = "All 35 points confirmed.";
+      confirmButton.disabled = true;
+      countLabel.textContent = "35 of 35 points confirmed";
+      progressFill.style.width = "100%";
+      return;
+    }
+
+    const target = targets[calibrationIndex];
+    targetLabel.textContent =
+      (calibrationIndex + 1) + " / " + targets.length +
+      "  |  " + target.name;
+
+    coordinateLabel.textContent = pendingPosition
+      ? "X: " + pendingPosition.x.toFixed(4) +
+        "%   Y: " + pendingPosition.y.toFixed(4) + "%"
+      : "Click the center of the printed point.";
+
+    confirmButton.disabled = !pendingPosition;
+    countLabel.textContent =
+      calibrationIndex + " of " + targets.length + " points confirmed";
+
+    progressFill.style.width =
+      (calibrationIndex / targets.length * 100) + "%";
+  }
+
+  function showCrosshair(pos) {
+    pendingPosition = pos;
+    crosshair.style.left = pos.x + "%";
+    crosshair.style.top = pos.y + "%";
+    crosshair.style.display = "block";
+    updateCalibrationDisplay();
+  }
+
+  function beginCalibration() {
+    calibrationMode = true;
+    calibrationIndex = 0;
+    pendingPosition = null;
+    confirmedTargets = [];
+    panel.classList.add("open");
+    sheet.classList.add("calibrating");
+    launchButton.textContent = "CALIBRATION ACTIVE";
+    crosshair.style.display = "none";
+    output.style.display = "none";
+    updateCalibrationDisplay();
+    panel.scrollIntoView({behavior:"smooth",block:"nearest"});
+  }
+
+  function finishCalibration() {
+    calibrationMode = false;
+    pendingPosition = null;
+    sheet.classList.remove("calibrating");
+    crosshair.style.display = "none";
+    launchButton.textContent = "CALIBRATE SHEET";
+    confirmButton.disabled = true;
+    panel.classList.remove("open");
+  }
+
+  launchButton.addEventListener("click",() => {
+    if(calibrationMode) {
+      finishCalibration();
+    } else {
+      beginCalibration();
+    }
+  });
+
+  sheet.addEventListener("click",event => {
+    if(!calibrationMode || calibrationIndex >= targets.length) return;
+
+    event.preventDefault();
+    event.stopPropagation();
+
+    const rect = sheet.getBoundingClientRect();
+
+    const x = ((event.clientX - rect.left) / rect.width) * 100;
+    const y = ((event.clientY - rect.top) / rect.height) * 100;
+
+    if(x < 0 || x > 100 || y < 0 || y > 100) return;
+
+    showCrosshair({
+      x:Number(x.toFixed(4)),
+      y:Number(y.toFixed(4))
+    });
+  },true);
+
+  confirmButton.addEventListener("click",() => {
+    if(!pendingPosition || calibrationIndex >= targets.length) return;
+
+    const target = targets[calibrationIndex];
+    const previous = {...currentPosition(target)};
+
+    confirmedTargets.push({
+      target,
+      previous
+    });
+
+    setPosition(target,{...pendingPosition});
+
+    calibrationIndex++;
+    pendingPosition = null;
+    crosshair.style.display = "none";
+
+    updateCalibrationDisplay();
+  });
+
+  undoButton.addEventListener("click",() => {
+    if(confirmedTargets.length === 0) return;
+
+    const last = confirmedTargets.pop();
+    setPosition(last.target,last.previous);
+    calibrationIndex = confirmedTargets.length;
+    pendingPosition = null;
+    crosshair.style.display = "none";
+    updateCalibrationDisplay();
+  });
+
+  function makeCalibrationReport() {
+    const points = [];
+
+    defaultLore.filter(([value]) => value < 0).forEach(([value]) => {
+      const p = calibration.lore[String(value)];
+      points.push({type:"lore",name:String(value),x:p.x,y:p.y});
+    });
+
+    points.push({
+      type:"zero",
+      name:"Neutral reset (triple tap)",
+      x:calibration.zero.x,
+      y:calibration.zero.y
+    });
+
+    defaultLore.filter(([value]) => value > 0).forEach(([value]) => {
+      const p = calibration.lore[String(value)];
+      points.push({type:"lore",name:"+" + value,x:p.x,y:p.y});
+    });
+
+    defaultBuffs.forEach(([name],index) => {
+      const p = calibration.buffs[String(index)];
+      points.push({type:"buff",name,x:p.x,y:p.y});
+    });
+
+    return {
+      calibrationVersion:3,
+      sheet:"Wizard City D14",
+      coordinateUnit:"percentage of original sheet width and height",
+      points
+    };
+  }
+
+  $("#exportCalibration").addEventListener("click",() => {
+    output.value = JSON.stringify(makeCalibrationReport(),null,2);
+    output.style.display = "block";
+    output.focus();
+    output.select();
+  });
+
+  undoButton.disabled = true;
+
+  const originalUpdateCalibrationDisplay = updateCalibrationDisplay;
+  updateCalibrationDisplay = function() {
+    originalUpdateCalibrationDisplay();
+    undoButton.disabled = confirmedTargets.length === 0;
+  };
+
+  $("#exitCalibration").addEventListener("click",finishCalibration);
 
   /* ROLLER */
 
@@ -627,7 +1048,8 @@ body {
       return;
     }
 
-    result.textContent = lastRoll >= value ? "You win the roll!" : "Quest Keeper wins the roll.";
+    result.textContent =
+      lastRoll >= value ? "You win the roll!" : "Quest Keeper wins the roll.";
   }
 
   $("#keeperRoll").addEventListener("input",compareRolls);
