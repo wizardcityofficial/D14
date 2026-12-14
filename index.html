@@ -22,24 +22,17 @@ body {
 
 .sheet-viewport {
   width:100%;
-  overflow:auto;
-  -webkit-overflow-scrolling:touch;
+  overflow:hidden;
   border:1px solid #c9c0b2;
   background:#ded8cc;
-  touch-action:pan-x pan-y;
 }
 
-.sheet-stage { position:relative; width:100%; }
-
 .sheet {
-  position:absolute;
-  left:0;
-  top:0;
+  position:relative;
   width:100%;
   aspect-ratio:3 / 4;
   background:url("CharacterSheet%20(1).png") center / 100% 100% no-repeat;
   overflow:hidden;
-  transform-origin:top left;
 }
 
 /* CHARACTER FIELDS */
@@ -111,6 +104,7 @@ body {
   display:grid;
   place-items:center;
   cursor:pointer;
+  transform:translate(-50%,-50%);
 }
 
 .buff::after {
@@ -128,12 +122,14 @@ body {
   box-shadow:0 0 2px rgba(0,0,0,.35);
 }
 
-.b1 { left:72.175%; top:32.15%; }
-.b2 { left:69.725%; top:37.725%; }
-.b3 { left:67.725%; top:43.25%; }
-.b4 { left:68.85%; top:48.70%; }
-.b5 { left:73.375%; top:53.925%; }
-.b6 { left:74.825%; top:59.425%; }
+/* Individually calibrated buff centers */
+
+.b1 { left:74.5926%; top:34.5%; }
+.b2 { left:72.2815%; top:40.3222%; }
+.b3 { left:70.2586%; top:45.4849%; }
+.b4 { left:71.2756%; top:51.2055%; }
+.b5 { left:75.9157%; top:56.3541%; }
+.b6 { left:77.5048%; top:61.9317%; }
 
 /* HEARTS */
 
@@ -159,23 +155,17 @@ body {
 
 /* LORE POINTS */
 
-.lore-track {
+.lore-point {
   position:absolute;
   z-index:8;
-  left:10.9%; top:95.9%; width:80.5%; height:2.5%;
-  display:grid;
-  grid-template-columns:repeat(29,1fr);
-  align-items:center;
-}
-
-.lore-point {
-  height:100%;
-  min-width:0;
+  width:2.8%;
+  height:2.5%;
   padding:0;
   border:0;
   background:transparent;
   display:grid;
   place-items:center;
+  transform:translate(-50%,-50%);
   cursor:pointer;
 }
 
@@ -190,6 +180,23 @@ body {
 .lore-point.selected::after {
   background:#7b3e9b;
   box-shadow:0 0 2px #321344;
+}
+
+/* INVISIBLE ZERO RESET AREA */
+
+.zero-reset {
+  position:absolute;
+  z-index:10;
+  left:50.4725%;
+  top:96.0306%;
+  width:4.5%;
+  height:4.5%;
+  transform:translate(-50%,-50%);
+  border:0;
+  padding:0;
+  background:transparent;
+  cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
 }
 
 /* FOURTH ITEM SLOT */
@@ -208,40 +215,6 @@ body {
   cursor:pointer;
 }
 .unlock-item.unlocked { display:none; }
-
-/* CALIBRATION MARKER */
-
-.cal-marker {
-  display:none;
-  position:absolute;
-  z-index:30;
-  width:24px;
-  height:24px;
-  margin:-12px 0 0 -12px;
-  border:2px solid #ff2525;
-  border-radius:50%;
-  pointer-events:none;
-  box-shadow:0 0 0 2px white,0 0 8px rgba(0,0,0,.7);
-}
-
-.cal-marker::before,
-.cal-marker::after {
-  content:"";
-  position:absolute;
-  background:#ff2525;
-}
-.cal-marker::before {
-  width:2px;
-  height:34px;
-  left:9px;
-  top:-7px;
-}
-.cal-marker::after {
-  height:2px;
-  width:34px;
-  top:9px;
-  left:-7px;
-}
 
 /* ROLLER */
 
@@ -316,132 +289,6 @@ body {
 }
 .lore-readout { margin-top:12px; text-align:center; font-weight:bold; }
 
-/* CALIBRATION PANEL */
-
-.calibration-panel {
-  margin-top:14px;
-  padding:14px;
-  border:2px solid #514332;
-  border-radius:12px;
-  background:#fffdf8;
-}
-
-.calibration-panel h2 {
-  margin:0 0 8px;
-  font-family:Georgia,serif;
-  text-align:center;
-}
-
-.calibration-note {
-  font-size:13px;
-  line-height:1.45;
-  color:#514a40;
-  margin-bottom:12px;
-}
-
-.target-card {
-  padding:16px 10px;
-  border-radius:10px;
-  background:#e9e4d9;
-  text-align:center;
-  margin:12px 0;
-}
-
-.target-label {
-  font-size:12px;
-  text-transform:uppercase;
-  letter-spacing:1px;
-  color:#625744;
-}
-
-.target-name {
-  font-size:30px;
-  font-weight:bold;
-  margin:5px 0;
-  color:#29231c;
-}
-
-.target-instruction {
-  font-size:13px;
-  line-height:1.4;
-}
-
-.zoom-row {
-  display:flex;
-  align-items:center;
-  gap:10px;
-  margin:12px 0;
-}
-
-.zoom-row label { font-weight:bold; font-size:14px; }
-.zoom-row input { flex:1; min-width:0; }
-
-.cal-button {
-  padding:11px 12px;
-  border:0;
-  border-radius:7px;
-  background:#365d36;
-  color:white;
-  font-weight:bold;
-  font-size:14px;
-  cursor:pointer;
-}
-
-.cal-button.secondary { background:#625744; }
-.cal-button.danger { background:#873c32; }
-.cal-button.confirm { background:#28713c; }
-.cal-button:disabled { opacity:.4; cursor:not-allowed; }
-
-.cal-actions {
-  display:flex;
-  flex-wrap:wrap;
-  gap:8px;
-  margin-top:10px;
-}
-
-.cal-status {
-  margin:12px 0;
-  padding:12px;
-  border-radius:8px;
-  background:#eeeae4;
-  text-align:center;
-  font-weight:bold;
-  line-height:1.4;
-}
-
-.cal-progress {
-  height:9px;
-  border-radius:10px;
-  overflow:hidden;
-  background:#ded8cc;
-  margin-top:8px;
-}
-.cal-progress-fill {
-  width:0;
-  height:100%;
-  background:#477746;
-  transition:width .15s;
-}
-
-.coordinate-output {
-  width:100%;
-  min-height:180px;
-  margin-top:12px;
-  padding:10px;
-  border:1px solid #aaa;
-  border-radius:7px;
-  font-family:monospace;
-  font-size:12px;
-  resize:vertical;
-}
-
-.calibration-help {
-  font-size:12px;
-  line-height:1.45;
-  color:#625744;
-  margin-top:10px;
-}
-
 @media(max-width:420px) {
   body { padding-left:4px; padding-right:4px; }
   .roller { padding:12px; }
@@ -452,85 +299,43 @@ body {
 <body>
 <div class="app">
 
-<div class="sheet-viewport" id="sheetViewport">
-  <div class="sheet-stage" id="sheetStage">
-    <div class="sheet" id="characterSheet">
+<div class="sheet-viewport">
+  <div class="sheet" id="characterSheet">
 
-      <input class="field craft" data-save="craft" placeholder="Craft">
-      <input class="field name" data-save="name" placeholder="Character Name">
-      <input class="field magick" data-save="magick" inputmode="numeric" placeholder="0">
-      <input class="field skill" data-save="skill" inputmode="numeric" placeholder="0">
-      <input class="field combat" data-save="combat" inputmode="numeric" placeholder="0">
+    <input class="field craft" data-save="craft" placeholder="Craft">
+    <input class="field name" data-save="name" placeholder="Character Name">
+    <input class="field magick" data-save="magick" inputmode="numeric" placeholder="0">
+    <input class="field skill" data-save="skill" inputmode="numeric" placeholder="0">
+    <input class="field combat" data-save="combat" inputmode="numeric" placeholder="0">
 
-      <textarea class="field quest" data-save="quest" placeholder="Your quest..."></textarea>
-      <textarea class="field items" id="itemsField" data-save="items" placeholder="Item 1&#10;Item 2&#10;Item 3"></textarea>
+    <textarea class="field quest" data-save="quest" placeholder="Your quest..."></textarea>
+    <textarea class="field items" id="itemsField" data-save="items" placeholder="Item 1&#10;Item 2&#10;Item 3"></textarea>
 
-      <button class="unlock-item" id="unlockItem" type="button">Unlock 4th</button>
+    <button class="unlock-item" id="unlockItem" type="button">Unlock 4th</button>
 
-      <input class="buff b1" type="checkbox" data-buff="0" aria-label="Strength buff">
-      <input class="buff b2" type="checkbox" data-buff="1" aria-label="Dexterity buff">
-      <input class="buff b3" type="checkbox" data-buff="2" aria-label="Constitution buff">
-      <input class="buff b4" type="checkbox" data-buff="3" aria-label="Intelligence buff">
-      <input class="buff b5" type="checkbox" data-buff="4" aria-label="Charisma buff">
-      <input class="buff b6" type="checkbox" data-buff="5" aria-label="Wisdom buff">
+    <input class="buff b1" type="checkbox" data-buff="0" aria-label="Strength buff">
+    <input class="buff b2" type="checkbox" data-buff="1" aria-label="Dexterity buff">
+    <input class="buff b3" type="checkbox" data-buff="2" aria-label="Constitution buff">
+    <input class="buff b4" type="checkbox" data-buff="3" aria-label="Intelligence buff">
+    <input class="buff b5" type="checkbox" data-buff="4" aria-label="Charisma buff">
+    <input class="buff b6" type="checkbox" data-buff="5" aria-label="Wisdom buff">
 
-      <div class="heart-cover"></div>
-      <button class="health-heart h1" data-heart="1" type="button" aria-label="Health heart one"></button>
-      <button class="health-heart h2" data-heart="2" type="button" aria-label="Health heart two"></button>
-      <button class="health-heart h3" data-heart="3" type="button" aria-label="Health heart three"></button>
+    <div class="heart-cover"></div>
+    <button class="health-heart h1" data-heart="1" type="button" aria-label="Health heart one"></button>
+    <button class="health-heart h2" data-heart="2" type="button" aria-label="Health heart two"></button>
+    <button class="health-heart h3" data-heart="3" type="button" aria-label="Health heart three"></button>
 
-      <div class="lore-track" id="loreTrack" aria-label="Lore Points"></div>
-      <div class="cal-marker" id="calMarker"></div>
+    <div id="lorePoints"></div>
 
-    </div>
+    <button
+      class="zero-reset"
+      id="zeroReset"
+      type="button"
+      aria-label="Triple tap to reset Lore Points to zero">
+    </button>
+
   </div>
 </div>
-
-<section class="calibration-panel">
-  <h2>Precision Calibration</h2>
-
-  <div class="calibration-note">
-    This time, every point has its own confirmation. Tap the printed circle, inspect the red crosshair, then press Confirm. If the crosshair is off-center, tap again before confirming.
-  </div>
-
-  <div class="target-card">
-    <div class="target-label" id="targetLabel">Ready</div>
-    <div class="target-name" id="targetName">Not started</div>
-    <div class="target-instruction" id="targetInstruction">Press Start Calibration to begin.</div>
-  </div>
-
-  <div class="zoom-row">
-    <label for="zoomControl">Zoom</label>
-    <input id="zoomControl" type="range" min="1" max="4" step=".1" value="1">
-    <strong id="zoomValue">1.0×</strong>
-    <button class="cal-button secondary" id="resetZoom" type="button">Reset</button>
-  </div>
-
-  <div class="cal-status" id="calStatus">
-    Normal mode.
-    <div class="cal-progress"><div class="cal-progress-fill" id="calProgress"></div></div>
-  </div>
-
-  <div class="cal-actions">
-    <button class="cal-button" id="startCalibration" type="button">Start Calibration</button>
-    <button class="cal-button confirm" id="confirmPoint" type="button" disabled>Confirm Point</button>
-    <button class="cal-button secondary" id="undoCalibration" type="button" disabled>Undo</button>
-    <button class="cal-button danger" id="restartCalibration" type="button" disabled>Restart</button>
-    <button class="cal-button secondary" id="finishCalibration" type="button" disabled>Finish</button>
-  </div>
-
-  <div class="calibration-help" id="calHelp">
-    Calibration order: Lore Points -14 through +14, followed by Strength, Dexterity, Constitution, Intelligence, Charisma, and Wisdom.
-  </div>
-
-  <textarea class="coordinate-output" id="coordinateOutput"
-    placeholder="Completed coordinates will appear here."
-    readonly></textarea>
-
-  <div class="cal-actions">
-    <button class="cal-button secondary" id="copyCoordinates" type="button" disabled>Copy Coordinates</button>
-  </div>
-</section>
 
 <section class="roller">
   <h2>D14 ROLLER</h2>
@@ -682,20 +487,56 @@ body {
     });
   });
 
-  /* LORE */
+  /* INDIVIDUALLY CALIBRATED LORE POINTS */
 
-  const loreTrack = $("#loreTrack");
+  const loreCoordinates = [
+    [-14,12.3831,97.6245],
+    [-13,15.2276,97.5755],
+    [-12,17.6797,97.5755],
+    [-11,20.5895,97.5019],
+    [-10,23.3686,97.5264],
+    [-9,26.1149,97.4774],
+    [-8,28.9594,97.5755],
+    [-7,31.7711,97.7716],
+    [-6,34.6810,97.4283],
+    [-5,37.4600,97.3548],
+    [-4,40.2391,97.4283],
+    [-3,43.1489,97.5755],
+    [-2,45.8299,97.6490],
+    [-1,48.6743,97.5264],
+    [1,52.5323,97.5510],
+    [2,55.2133,97.4774],
+    [3,58.2104,97.4444],
+    [4,60.9126,97.4622],
+    [5,63.6148,97.5333],
+    [6,66.5778,97.5689],
+    [7,69.1852,97.6222],
+    [8,71.9822,97.4622],
+    [9,74.8504,97.4978],
+    [10,77.5289,97.6044],
+    [11,80.6578,97.5867],
+    [12,83.2652,97.6578],
+    [13,85.9674,97.5689],
+    [14,88.8593,97.5867]
+  ];
+
+  const loreContainer = $("#lorePoints");
   let loreValue = Number(load("lore","0"));
 
-  if(!Number.isInteger(loreValue) || loreValue < -14 || loreValue > 14) loreValue = 0;
+  if(!Number.isInteger(loreValue) || loreValue < -14 || loreValue > 14) {
+    loreValue = 0;
+  }
 
   function drawLore() {
-    loreTrack.innerHTML = "";
+    loreContainer.innerHTML = "";
 
-    for(let value = -14; value <= 14; value++) {
+    loreCoordinates.forEach(([value,x,y]) => {
       const button = document.createElement("button");
+
       button.type = "button";
       button.className = "lore-point" + (value === loreValue ? " selected" : "");
+      button.style.left = x + "%";
+      button.style.top = y + "%";
       button.setAttribute("aria-label","Lore Points " + value);
 
       button.addEventListener("click",() => {
@@ -704,13 +545,37 @@ body {
         drawLore();
       });
 
-      loreTrack.appendChild(button);
-    }
+      loreContainer.appendChild(button);
+    });
 
     $("#loreReadout").textContent = "Lore Points: " + loreValue;
   }
 
   drawLore();
+
+  /* ZERO: TRIPLE-TAP RESET */
+
+  const zeroReset = $("#zeroReset");
+  let zeroTapCount = 0;
+  let zeroTapTimer = null;
+
+  zeroReset.addEventListener("click",() => {
+    zeroTapCount++;
+
+    clearTimeout(zeroTapTimer);
+
+    if(zeroTapCount >= 3) {
+      zeroTapCount = 0;
+      loreValue = 0;
+      save("lore","0");
+      drawLore();
+      return;
+    }
+
+    zeroTapTimer = setTimeout(() => {
+      zeroTapCount = 0;
+    },900);
+  });
 
   /* ROLLER */
 
@@ -766,280 +631,6 @@ body {
   }
 
   $("#keeperRoll").addEventListener("input",compareRolls);
-
-  /* ZOOM */
-
-  const viewport = $("#sheetViewport");
-  const stage = $("#sheetStage");
-  const sheet = $("#characterSheet");
-  const zoomControl = $("#zoomControl");
-  const zoomValue = $("#zoomValue");
-
-  let zoom = 1;
-  let baseWidth = 0;
-  let baseHeight = 0;
-
-  function updateZoom() {
-    const oldZoom = zoom;
-    zoom = Number(zoomControl.value);
-
-    baseWidth = viewport.clientWidth;
-    baseHeight = baseWidth * 4 / 3;
-
-    sheet.style.width = baseWidth + "px";
-    sheet.style.height = baseHeight + "px";
-    sheet.style.transform = "scale(" + zoom + ")";
-
-    stage.style.width = (baseWidth * zoom) + "px";
-    stage.style.height = (baseHeight * zoom) + "px";
-
-    zoomValue.textContent = zoom.toFixed(1) + "×";
-
-    if(oldZoom !== zoom && oldZoom > 0) {
-      const centerX = (viewport.scrollLeft + viewport.clientWidth / 2) / oldZoom;
-      const centerY = (viewport.scrollTop + viewport.clientHeight / 2) / oldZoom;
-
-      requestAnimationFrame(() => {
-        viewport.scrollLeft = Math.max(0,centerX * zoom - viewport.clientWidth / 2);
-        viewport.scrollTop = Math.max(0,centerY * zoom - viewport.clientHeight / 2);
-      });
-    }
-  }
-
-  zoomControl.addEventListener("input",updateZoom);
-
-  $("#resetZoom").addEventListener("click",() => {
-    zoomControl.value = "1";
-    updateZoom();
-    viewport.scrollTo({left:0,top:0,behavior:"smooth"});
-  });
-
-  window.addEventListener("resize",updateZoom);
-  updateZoom();
-
-  /* CALIBRATION */
-
-  const targets = [
-    ...Array.from({length:29},(_,i) => ({
-      type:"lore",
-      name:String(i - 14),
-      label:"Lore Point"
-    })),
-    ...["Strength","Dexterity","Constitution","Intelligence","Charisma","Wisdom"]
-      .map(name => ({type:"buff",name,label:"Buff"}))
-  ];
-
-  let points = [];
-  let active = false;
-  let finished = false;
-  let preview = null;
-
-  const marker = $("#calMarker");
-  const targetLabel = $("#targetLabel");
-  const targetName = $("#targetName");
-  const targetInstruction = $("#targetInstruction");
-  const status = $("#calStatus");
-  const progress = $("#calProgress");
-  const output = $("#coordinateOutput");
-
-  const startButton = $("#startCalibration");
-  const confirmButton = $("#confirmPoint");
-  const undoButton = $("#undoCalibration");
-  const restartButton = $("#restartCalibration");
-  const finishButton = $("#finishCalibration");
-  const copyButton = $("#copyCoordinates");
-
-  function setStatus(message) {
-    status.firstChild.textContent = message;
-  }
-
-  function currentTarget() {
-    return targets[points.length];
-  }
-
-  function updateUI() {
-    const count = points.length;
-    const total = targets.length;
-    progress.style.width = (count / total * 100) + "%";
-
-    undoButton.disabled = !active || count === 0;
-    restartButton.disabled = !active || count === 0;
-    confirmButton.disabled = !active || !preview;
-    finishButton.disabled = !active || count !== total;
-    copyButton.disabled = !finished;
-    startButton.disabled = active;
-
-    if(finished) {
-      targetLabel.textContent = "Calibration complete";
-      targetName.textContent = "35 / 35";
-      targetInstruction.textContent = "All coordinates recorded. Copy the report below.";
-      setStatus("All 35 points confirmed.");
-      return;
-    }
-
-    if(!active) {
-      targetLabel.textContent = "Ready";
-      targetName.textContent = "Not started";
-      targetInstruction.textContent = "Press Start Calibration to begin.";
-      setStatus("Normal mode.");
-      return;
-    }
-
-    if(count >= total) {
-      targetLabel.textContent = "All points recorded";
-      targetName.textContent = "35 / 35";
-      targetInstruction.textContent = "Press Finish to create your coordinate report.";
-      setStatus("Calibration points complete.");
-      return;
-    }
-
-    const target = currentTarget();
-
-    targetLabel.textContent =
-      (target.type === "lore" ? "LORE POINT" : "BUFF") +
-      " · " + (count + 1) + " OF " + total;
-
-    targetName.textContent = target.name;
-
-    if(preview) {
-      targetInstruction.textContent =
-        "Crosshair placed. Check it carefully, then Confirm Point. Tap again to adjust.";
-      setStatus("Position preview. Confirm only when the crosshair is centered.");
-    } else {
-      targetInstruction.textContent =
-        "Zoom and scroll to the printed circle. Tap its exact center once.";
-      setStatus("Waiting for your tap: " + target.name);
-    }
-  }
-
-  function startCalibration() {
-    points = [];
-    preview = null;
-    active = true;
-    finished = false;
-    output.value = "";
-    marker.style.display = "none";
-    viewport.scrollTo({left:0,top:0,behavior:"smooth"});
-    updateUI();
-  }
-
-  startButton.addEventListener("click",startCalibration);
-
-  function recordPreview(event) {
-    if(!active || points.length >= targets.length) return;
-
-    event.preventDefault();
-    event.stopPropagation();
-    if(event.stopImmediatePropagation) event.stopImmediatePropagation();
-
-    const rect = sheet.getBoundingClientRect();
-
-    /* Rect is the visible, zoomed sheet. Normalize to 0–100%. */
-    const x = ((event.clientX - rect.left) / rect.width) * 100;
-    const y = ((event.clientY - rect.top) / rect.height) * 100;
-
-    if(x < 0 || x > 100 || y < 0 || y > 100) return;
-
-    preview = {
-      x:Number(x.toFixed(4)),
-      y:Number(y.toFixed(4))
-    };
-
-    marker.style.left = preview.x + "%";
-    marker.style.top = preview.y + "%";
-    marker.style.display = "block";
-
-    updateUI();
-  }
-
-  sheet.addEventListener("pointerdown",recordPreview,true);
-
-  sheet.addEventListener("click",event => {
-    if(active) {
-      event.preventDefault();
-      event.stopPropagation();
-      if(event.stopImmediatePropagation) event.stopImmediatePropagation();
-    }
-  },true);
-
-  confirmButton.addEventListener("click",() => {
-    if(!active || !preview || points.length >= targets.length) return;
-
-    const target = currentTarget();
-
-    points.push({
-      type:target.type,
-      name:target.name,
-      x:preview.x,
-      y:preview.y
-    });
-
-    preview = null;
-    marker.style.display = "none";
-    updateUI();
-  });
-
-  undoButton.addEventListener("click",() => {
-    if(!active || points.length === 0) return;
-    points.pop();
-    preview = null;
-    marker.style.display = "none";
-    updateUI();
-  });
-
-  restartButton.addEventListener("click",() => {
-    if(!active) return;
-    if(!confirm("Clear all confirmed points and start again?")) return;
-
-    points = [];
-    preview = null;
-    marker.style.display = "none";
-    output.value = "";
-    updateUI();
-  });
-
-  function makeReport() {
-    return JSON.stringify({
-      calibrationVersion:2,
-      sheet:"Wizard City D14",
-      coordinateUnit:"percentage of original sheet width and height",
-      points:points
-    },null,2);
-  }
-
-  finishButton.addEventListener("click",() => {
-    if(!active || points.length !== targets.length) return;
-
-    active = false;
-    finished = true;
-    preview = null;
-    marker.style.display = "none";
-
-    output.value = makeReport();
-
-    try {
-      localStorage.setItem(STORE + "temporary_calibration_v2",output.value);
-    } catch(e) {}
-
-    updateUI();
-  });
-
-  copyButton.addEventListener("click",async() => {
-    if(!finished) return;
-
-    try {
-      await navigator.clipboard.writeText(output.value);
-      copyButton.textContent = "Copied!";
-      setTimeout(() => copyButton.textContent = "Copy Coordinates",1800);
-    } catch(e) {
-      output.focus();
-      output.select();
-      document.execCommand("copy");
-      copyButton.textContent = "Copy Attempted";
-    }
-  });
-
-  updateUI();
 
 })();
 </script>
