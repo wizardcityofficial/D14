@@ -305,9 +305,7 @@ body {
   font-size:12px;
 }
 
-.sheet.calibrating {
-  cursor:crosshair;
-}
+.sheet.calibrating { cursor:crosshair; }
 
 .calibration-crosshair {
   display:none;
@@ -472,13 +470,8 @@ body {
     it if needed, then press Confirm. Your positions save automatically.
   </div>
 
-  <div class="calibration-target" id="calibrationTarget">
-    Ready to calibrate
-  </div>
-
-  <div class="calibration-coordinates" id="calibrationCoordinates">
-    X: --% &nbsp; Y: --%
-  </div>
+  <div class="calibration-target" id="calibrationTarget">Ready to calibrate</div>
+  <div class="calibration-coordinates" id="calibrationCoordinates">X: --% &nbsp; Y: --%</div>
 
   <div class="calibration-actions">
     <button class="confirm-calibration" id="confirmCalibration" type="button" disabled>Confirm Point</button>
@@ -492,8 +485,8 @@ body {
   </div>
   <div class="calibration-count" id="calibrationCount">0 of 35 points confirmed</div>
 
-  <textarea class="calibration-output" id="calibrationOutput"
-    readonly placeholder="Your calibration JSON will appear here."></textarea>
+  <textarea class="calibration-output" id="calibrationOutput" readonly
+    placeholder="Your calibration JSON will appear here."></textarea>
 </section>
 
 <section class="roller">
@@ -646,40 +639,54 @@ body {
     });
   });
 
-  /* DEFAULT CALIBRATION */
+  /* NEW CALIBRATION COORDINATES */
 
   const defaultLore = [
-    [-14,12.3831,97.6245],[-13,15.2276,97.5755],
-    [-12,17.6797,97.5755],[-11,20.5895,97.5019],
-    [-10,23.3686,97.5264],[-9,26.1149,97.4774],
-    [-8,28.9594,97.5755],[-7,31.7711,97.7716],
-    [-6,34.6810,97.4283],[-5,37.4600,97.3548],
-    [-4,40.2391,97.4283],[-3,43.1489,97.5755],
-    [-2,45.8299,97.6490],[-1,48.6743,97.5264],
-    [1,52.5323,97.5510],[2,55.2133,97.4774],
-    [3,58.2104,97.4444],[4,60.9126,97.4622],
-    [5,63.6148,97.5333],[6,66.5778,97.5689],
-    [7,69.1852,97.6222],[8,71.9822,97.4622],
-    [9,74.8504,97.4978],[10,77.5289,97.6044],
-    [11,80.6578,97.5867],[12,83.2652,97.6578],
-    [13,85.9674,97.5689],[14,88.8593,97.5867]
+    [-14,12.4284,97.4656],
+    [-13,15.0057,97.3583],
+    [-12,17.7262,97.4656],
+    [-11,20.7331,97.3583],
+    [-10,23.4536,97.2509],
+    [-9,26.0309,97.2509],
+    [-8,28.8946,97.4656],
+    [-7,31.7583,97.5730],
+    [-6,34.6220,97.3583],
+    [-5,37.3425,97.3583],
+    [-4,40.2062,97.4656],
+    [-3,43.2131,97.4656],
+    [-2,45.7904,97.5730],
+    [-1,48.5109,97.5730],
+    [1,52.3769,97.4656],
+    [2,55.0974,97.3583],
+    [3,58.1042,97.4656],
+    [4,60.6816,97.4656],
+    [5,63.4021,97.5730],
+    [6,66.4089,97.5730],
+    [7,68.9863,97.5730],
+    [8,71.9931,97.4656],
+    [9,74.8568,97.4656],
+    [10,77.5773,97.5730],
+    [11,80.4410,97.5730],
+    [12,83.3047,97.5730],
+    [13,86.0252,97.4656],
+    [14,88.8889,97.5730]
   ];
 
   const defaultBuffs = [
-    ["Strength",74.5926,34.5],
-    ["Dexterity",72.2815,40.3222],
-    ["Constitution",70.2586,45.4849],
-    ["Intelligence",71.2756,51.2055],
-    ["Charisma",75.9157,56.3541],
-    ["Wisdom",77.5048,61.9317]
+    ["Strength",74.5704,34.5361],
+    ["Dexterity",72.2795,40.1418],
+    ["Constitution",69.9885,45.4467],
+    ["Intelligence",71.2772,50.9880],
+    ["Charisma",76.0023,56.3359],
+    ["Wisdom",77.2909,61.5335]
   ];
 
-  const defaultZero = {x:50.4725,y:96.0306};
+  const defaultZero = {x:50.2291,y:96.7139};
 
   let calibration = {
-    lore: {},
-    buffs: {},
-    zero: {...defaultZero}
+    lore:{},
+    buffs:{},
+    zero:{...defaultZero}
   };
 
   defaultLore.forEach(([value,x,y]) => {
@@ -690,8 +697,11 @@ body {
     calibration.buffs[String(i)] = {name,x,y};
   });
 
+  /* LOAD SAVED CALIBRATION, IF PRESENT */
+
   try {
     const stored = JSON.parse(load("sheet_calibration","null"));
+
     if(stored && stored.lore && stored.buffs && stored.zero) {
       calibration = stored;
     }
@@ -709,6 +719,8 @@ body {
   if(!Number.isInteger(loreValue) || loreValue < -14 || loreValue > 14) {
     loreValue = 0;
   }
+
+  let calibrationMode = false;
 
   function drawLore() {
     loreContainer.innerHTML = "";
@@ -808,7 +820,6 @@ body {
     targets.push({type:"buff",key:String(index),name});
   });
 
-  let calibrationMode = false;
   let calibrationIndex = 0;
   let pendingPosition = null;
   let confirmedTargets = [];
@@ -841,6 +852,7 @@ body {
     }
 
     const target = targets[calibrationIndex];
+
     targetLabel.textContent =
       (calibrationIndex + 1) + " / " + targets.length +
       "  |  " + target.name;
@@ -856,6 +868,8 @@ body {
 
     progressFill.style.width =
       (calibrationIndex / targets.length * 100) + "%";
+
+    undoButton.disabled = confirmedTargets.length === 0;
   }
 
   function showCrosshair(pos) {
@@ -891,11 +905,8 @@ body {
   }
 
   launchButton.addEventListener("click",() => {
-    if(calibrationMode) {
-      finishCalibration();
-    } else {
-      beginCalibration();
-    }
+    if(calibrationMode) finishCalibration();
+    else beginCalibration();
   });
 
   sheet.addEventListener("click",event => {
@@ -923,17 +934,12 @@ body {
     const target = targets[calibrationIndex];
     const previous = {...currentPosition(target)};
 
-    confirmedTargets.push({
-      target,
-      previous
-    });
-
+    confirmedTargets.push({target,previous});
     setPosition(target,{...pendingPosition});
 
     calibrationIndex++;
     pendingPosition = null;
     crosshair.style.display = "none";
-
     updateCalibrationDisplay();
   });
 
@@ -981,20 +987,16 @@ body {
     };
   }
 
-  $("#exportCalibration").addEventListener("click",() => {
+  $("#exportCalibration").addEventListener("click",async () => {
     output.value = JSON.stringify(makeCalibrationReport(),null,2);
     output.style.display = "block";
     output.focus();
     output.select();
+
+    try {
+      await navigator.clipboard.writeText(output.value);
+    } catch(e) {}
   });
-
-  undoButton.disabled = true;
-
-  const originalUpdateCalibrationDisplay = updateCalibrationDisplay;
-  updateCalibrationDisplay = function() {
-    originalUpdateCalibrationDisplay();
-    undoButton.disabled = confirmedTargets.length === 0;
-  };
 
   $("#exitCalibration").addEventListener("click",finishCalibration);
 
@@ -1012,6 +1014,7 @@ body {
   function drawHistory() {
     const container = $("#history");
     container.innerHTML = "";
+
     history.slice(0,10).forEach(value => {
       const item = document.createElement("span");
       item.textContent = value;
