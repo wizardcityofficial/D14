@@ -37,8 +37,6 @@ body {
   overflow:hidden;
 }
 
-/* CHARACTER FIELDS */
-
 .field {
   position:absolute;
   z-index:2;
@@ -58,8 +56,6 @@ body {
   background:rgba(255,255,255,.55);
   outline:1px dashed rgba(70,50,30,.45);
 }
-
-/* CRAFT SELECTOR */
 
 .craft-control {
   position:absolute;
@@ -134,8 +130,6 @@ body {
 }
 .items::-webkit-scrollbar { display:none; width:0; }
 
-/* BUFFS */
-
 .buff {
   position:absolute;
   z-index:5;
@@ -169,8 +163,6 @@ body {
   box-shadow:0 0 2px rgba(0,0,0,.35);
 }
 
-/* HEARTS */
-
 .heart-cover {
   position:absolute;
   z-index:6;
@@ -190,8 +182,6 @@ body {
 .h3 { left:85.65%; top:69.15%; }
 
 .health-heart svg { display:block; width:100%; height:100%; }
-
-/* LORE POINTS */
 
 .lore-point {
   position:absolute;
@@ -220,8 +210,6 @@ body {
   box-shadow:0 0 2px #222;
 }
 
-/* ZERO RESET */
-
 .zero-reset {
   position:absolute;
   z-index:9;
@@ -234,8 +222,6 @@ body {
   cursor:pointer;
   -webkit-tap-highlight-color:transparent;
 }
-
-/* FOURTH ITEM SLOT */
 
 .unlock-item {
   position:absolute;
@@ -254,125 +240,136 @@ body {
 
 .unlock-item.unlocked { display:none; }
 
-/* ROLLER */
+/* INLINE D14 ROLLER */
 
-.roller {
-  margin-top:16px;
-  padding:16px;
-  border:2px solid #514332;
-  border-radius:12px;
+.inline-roller {
+  position:absolute;
+  z-index:12;
+  left:69%;
+  top:75.6%;
+  width:27.5%;
+  height:18.5%;
+  padding:1.1% 1.2%;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:space-between;
+  overflow:hidden;
   background:#fffdf8;
-  box-shadow:0 3px 8px rgba(0,0,0,.12);
+  border-radius:4px;
+  color:#242019;
+  text-align:center;
 }
 
-.roller h2 {
-  margin:0 0 8px;
-  text-align:center;
+.inline-roller h2 {
+  flex:0 0 auto;
+  margin:0;
   font-family:'Patrick Hand',cursive;
+  font-size:clamp(8px,2vw,14px);
+  line-height:1;
 }
 
 .roll-display {
-  min-height:210px;
+  flex:1 1 auto;
+  min-height:0;
+  width:100%;
   display:flex;
   align-items:center;
   justify-content:center;
-  font-family:'Patrick Hand',cursive;
-  font-size:48px;
+  font-size:clamp(14px,4vw,28px);
   font-weight:bold;
   color:#3c6b38;
-  cursor:pointer;
-  -webkit-tap-highlight-color:transparent;
-  touch-action:manipulation;
-  user-select:none;
 }
 
 .roll-display img {
   display:block;
-  max-width:100%;
-  max-height:220px;
+  max-width:90%;
+  max-height:clamp(30px,7vw,52px);
   width:auto;
   height:auto;
   object-fit:contain;
-  cursor:pointer;
 }
 
-.roll-display:active img {
-  transform:scale(.97);
-}
-
-.roll-fallback {
-  display:none;
-}
+.roll-fallback { display:none; }
 
 .roll-button {
-  display:block;
-  width:auto;
-  margin:8px auto 0;
-  padding:5px 18px;
+  flex:0 0 auto;
+  width:68%;
+  min-height:14px;
+  padding:1px 3px;
   border:0;
-  border-radius:6px;
+  border-radius:4px;
   background:#365d36;
   color:white;
   font-family:'Patrick Hand',cursive;
-  font-size:14px;
+  font-size:clamp(8px,1.7vw,12px);
+  line-height:1.1;
   font-weight:bold;
   cursor:pointer;
 }
 
 .keeper-row {
+  flex:0 0 auto;
   display:flex;
   align-items:center;
-  gap:10px;
-  margin-top:12px;
+  justify-content:center;
+  gap:2px;
+  width:100%;
+  margin-top:1px;
+  font-size:clamp(7px,1.45vw,10px);
+  line-height:1;
+  white-space:nowrap;
 }
 
-.keeper-row label { flex:1; }
+.keeper-row label { flex:0 1 auto; }
 
 .keeper-row input {
-  width:90px;
-  padding:8px;
+  width:25%;
+  min-width:18px;
+  max-width:36px;
+  height:14px;
+  padding:0 2px;
   border:1px solid #9b8e7c;
-  border-radius:5px;
+  border-radius:3px;
   font-family:'Patrick Hand',cursive;
-  font-size:16px;
+  font-size:10px;
+  text-align:center;
 }
 
 .compare-result {
-  min-height:24px;
-  margin-top:10px;
-  text-align:center;
+  flex:0 0 auto;
+  width:100%;
+  min-height:9px;
+  font-size:clamp(7px,1.4vw,10px);
+  line-height:1;
   font-weight:bold;
 }
 
-.history-title {
-  margin-top:14px;
-  font-weight:bold;
-}
+.history-title { display:none; }
 
 .history {
+  flex:0 0 auto;
   display:flex;
-  flex-wrap:wrap;
-  gap:6px;
-  margin-top:6px;
+  justify-content:center;
+  gap:2px;
+  width:100%;
+  min-height:9px;
+  overflow:hidden;
 }
 
 .history span {
-  display:grid;
+  display:inline-grid;
   place-items:center;
-  width:30px;
-  height:30px;
-  border:1px solid #b5a995;
-  border-radius:50%;
-  background:#f5f0e8;
+  min-width:10px;
+  height:9px;
+  padding:0 2px;
+  border-radius:3px;
+  background:#e9e4d9;
+  font-size:8px;
+  line-height:1;
 }
 
-.lore-readout {
-  margin-top:12px;
-  text-align:center;
-  font-weight:bold;
-}
-
-/* CALIBRATION */
+.lore-readout { display:none; }
 
 .calibration-launch {
   display:block;
@@ -506,9 +503,8 @@ body {
 
 @media (max-width:420px) {
   body { padding-left:4px; padding-right:4px; }
-  .roller { padding:12px; }
-  .roll-display { min-height:180px; }
-  .roll-display img { max-height:200px; }
+  .inline-roller { padding:1% 1.2%; }
+  .roll-display img { max-height:clamp(28px,7vw,42px); }
 }
 </style>
 </head>
@@ -550,9 +546,9 @@ body {
     </div>
 
     <input class="field name" data-save="name" placeholder="Character Name">
-    <input class="field magick" data-save="magick" inputmode="text" placeholder="">
-    <input class="field skill" data-save="skill" inputmode="text" placeholder="">
-    <input class="field combat" data-save="combat" inputmode="text" placeholder="">
+    <input class="field magick" data-save="magick" inputmode="numeric" placeholder="0">
+    <input class="field skill" data-save="skill" inputmode="numeric" placeholder="0">
+    <input class="field combat" data-save="combat" inputmode="numeric" placeholder="0">
 
     <textarea class="field quest" data-save="quest" placeholder="Your quest..."></textarea>
     <textarea class="field items" id="itemsField" data-save="items" placeholder="Item 1&#10;Item 2&#10;Item 3"></textarea>
@@ -570,6 +566,22 @@ body {
     <button class="health-heart h1" data-heart="1" type="button" aria-label="Health heart one"></button>
     <button class="health-heart h2" data-heart="2" type="button" aria-label="Health heart two"></button>
     <button class="health-heart h3" data-heart="3" type="button" aria-label="Health heart three"></button>
+
+    <section class="inline-roller" aria-label="D14 roller">
+      <h2>D14 ROLLER</h2>
+      <div class="roll-display" id="rollDisplay">
+        <img id="rollImage" src="./dice/dice-14.png" alt="D14 result: 14">
+        <span class="roll-fallback" id="rollFallback">14</span>
+      </div>
+      <button class="roll-button" id="rollButton" type="button">ROLL D14</button>
+      <div class="keeper-row">
+        <label for="keeperRoll">Keeper:</label>
+        <input id="keeperRoll" type="number" min="1" max="14" inputmode="numeric" placeholder="1–14">
+      </div>
+      <div class="compare-result" id="compareResult" aria-live="polite"></div>
+      <div class="history" id="history" aria-label="Recent rolls"></div>
+      <div class="lore-readout" id="loreReadout">Lore Points: 0</div>
+    </section>
 
     <div id="lorePoints"></div>
 
@@ -609,28 +621,6 @@ body {
 
   <textarea class="calibration-output" id="calibrationOutput" readonly
     placeholder="Your calibration JSON will appear here."></textarea>
-</section>
-
-<section class="roller">
-  <h2>D14 ROLLER</h2>
-  <div class="roll-display" id="rollDisplay"
-       role="button" tabindex="0"
-       aria-label="Click to roll the D14"
-       title="Click to roll the D14">
-    <img id="rollImage" src="./dice/dice-14.PNG" alt="D14 result: 14">
-    <span class="roll-fallback" id="rollFallback">14</span>
-  </div>
-  <button class="roll-button" id="rollButton" type="button">ROLL D14</button>
-
-  <div class="keeper-row">
-    <label for="keeperRoll">Quest Keeper roll</label>
-    <input id="keeperRoll" type="number" min="1" max="14" inputmode="numeric" placeholder="1–14">
-  </div>
-
-  <div class="compare-result" id="compareResult"></div>
-  <div class="history-title">Recent rolls</div>
-  <div class="history" id="history"></div>
-  <div class="lore-readout" id="loreReadout">Lore Points: 0</div>
 </section>
 
 </div>
@@ -798,26 +788,13 @@ body {
   $$(".health-heart").forEach(button => {
     const number = Number(button.dataset.heart);
     let value = getHeartValue(number);
-    let direction = Number(load("health_direction_" + number,value === 0 ? 1 : -1));
-
-    if(direction !== 1 && direction !== -1) direction = value === 0 ? 1 : -1;
 
     function draw() { button.innerHTML = heartSvg(value,number); }
     draw();
 
     button.addEventListener("click",() => {
-      value += direction;
-
-      if(value <= 0) {
-        value = 0;
-        direction = 1;
-      } else if(value >= 4) {
-        value = 4;
-        direction = -1;
-      }
-
+      value = Math.max(0,value - 1);
       save("health_" + number,String(value));
-      save("health_direction_" + number,String(direction));
       draw();
     });
   });
@@ -879,8 +856,6 @@ body {
   defaultBuffs.forEach(([name,x,y],i) => {
     calibration.buffs[String(i)] = {name,x,y};
   });
-
-  /* LOAD SAVED CALIBRATION, IF PRESENT */
 
   try {
     const stored = JSON.parse(load("sheet_calibration","null"));
@@ -1214,7 +1189,7 @@ body {
   const rollFallback = $("#rollFallback");
 
   function showRollImage(value) {
-    const imagePath = "./dice/dice-" + value + ".PNG";
+    const imagePath = "./dice/dice-" + value + ".png";
 
     rollFallback.textContent = String(value);
     rollFallback.style.display = "none";
@@ -1237,7 +1212,7 @@ body {
 
   showRollImage(14);
 
-  function rollD14() {
+  $("#rollButton").addEventListener("click",() => {
     lastRoll = Math.floor(Math.random() * 14) + 1;
 
     showRollImage(lastRoll);
@@ -1248,18 +1223,6 @@ body {
     save("history",JSON.stringify(history));
     drawHistory();
     compareRolls();
-  }
-
-  /* BOTH THE DICE AND SMALL BUTTON ROLL */
-
-  $("#rollButton").addEventListener("click",rollD14);
-  $("#rollDisplay").addEventListener("click",rollD14);
-
-  $("#rollDisplay").addEventListener("keydown",event => {
-    if(event.key === "Enter" || event.key === " ") {
-      event.preventDefault();
-      rollD14();
-    }
   });
 
   function compareRolls() {
