@@ -538,9 +538,9 @@ body {
     </div>
 
     <input class="field name" data-save="name" placeholder="Character Name">
-    <input class="field magick" data-save="magick" inputmode="numeric" placeholder="0">
-    <input class="field skill" data-save="skill" inputmode="numeric" placeholder="0">
-    <input class="field combat" data-save="combat" inputmode="numeric" placeholder="0">
+    <input class="field magick" data-save="magick" inputmode="text" placeholder="">
+    <input class="field skill" data-save="skill" inputmode="text" placeholder="">
+    <input class="field combat" data-save="combat" inputmode="text" placeholder="">
 
     <textarea class="field quest" data-save="quest" placeholder="Your quest..."></textarea>
     <textarea class="field items" id="itemsField" data-save="items" placeholder="Item 1&#10;Item 2&#10;Item 3"></textarea>
@@ -786,13 +786,26 @@ body {
   $$(".health-heart").forEach(button => {
     const number = Number(button.dataset.heart);
     let value = getHeartValue(number);
+    let direction = Number(load("health_direction_" + number,value === 0 ? 1 : -1));
+
+    if(direction !== 1 && direction !== -1) direction = value === 0 ? 1 : -1;
 
     function draw() { button.innerHTML = heartSvg(value,number); }
     draw();
 
     button.addEventListener("click",() => {
-      value = Math.max(0,value - 1);
+      value += direction;
+
+      if(value <= 0) {
+        value = 0;
+        direction = 1;
+      } else if(value >= 4) {
+        value = 4;
+        direction = -1;
+      }
+
       save("health_" + number,String(value));
+      save("health_direction_" + number,String(direction));
       draw();
     });
   });
