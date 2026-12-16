@@ -245,10 +245,10 @@ body {
 .inline-roller {
   position:absolute;
   z-index:12;
-  left:69%;
-  top:75.6%;
-  width:27.5%;
-  height:18.5%;
+  left:65.5%;
+  top:73.8%;
+  width:33.5%;
+  height:21.8%;
   padding:1.1% 1.2%;
   display:flex;
   flex-direction:column;
@@ -396,9 +396,7 @@ body {
 
 .calibration-panel.open { display:block; }
 
-.calibration-panel h3 {
-  margin:0 0 8px;
-}
+.calibration-panel h3 { margin:0 0 8px; }
 
 .calibration-help {
   font-size:14px;
@@ -570,7 +568,7 @@ body {
     <section class="inline-roller" aria-label="D14 roller">
       <h2>D14 ROLLER</h2>
       <div class="roll-display" id="rollDisplay">
-        <img id="rollImage" src="./dice/dice-14.png" alt="D14 result: 14">
+        <img id="rollImage" src="./dice/dice-14.PNG" alt="D14 result: 14">
         <span class="roll-fallback" id="rollFallback">14</span>
       </div>
       <button class="roll-button" id="rollButton" type="button">ROLL D14</button>
@@ -799,7 +797,7 @@ body {
     });
   });
 
-  /* NEW CALIBRATION COORDINATES */
+  /* CALIBRATION COORDINATES */
 
   const defaultLore = [
     [-14,12.4284,97.4656],
@@ -1160,7 +1158,7 @@ body {
 
   $("#exitCalibration").addEventListener("click",finishCalibration);
 
-  /* ROLLER */
+  /* D14 ROLLER */
 
   let history = [];
 
@@ -1189,15 +1187,22 @@ body {
   const rollFallback = $("#rollFallback");
 
   function showRollImage(value) {
-    const imagePath = "./dice/dice-" + value + ".png";
+    const firstExtension = value === 1 ? ".png" : ".PNG";
+    const secondExtension = value === 1 ? ".PNG" : ".png";
+    const basePath = "./dice/dice-" + value;
+    let triedAlternate = false;
 
     rollFallback.textContent = String(value);
     rollFallback.style.display = "none";
-
     rollImage.alt = "D14 result: " + value;
     rollImage.style.display = "block";
 
     rollImage.onerror = () => {
+      if (!triedAlternate) {
+        triedAlternate = true;
+        rollImage.src = basePath + secondExtension;
+        return;
+      }
       rollImage.style.display = "none";
       rollFallback.style.display = "block";
     };
@@ -1207,7 +1212,7 @@ body {
       rollFallback.style.display = "none";
     };
 
-    rollImage.src = imagePath;
+    rollImage.src = basePath + firstExtension;
   }
 
   showRollImage(14);
