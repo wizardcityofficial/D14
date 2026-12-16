@@ -602,7 +602,7 @@ body {
 <section class="roller">
   <h2>D14 ROLLER</h2>
   <div class="roll-display" id="rollDisplay">
-    <img id="rollImage" src="./dice/dice-14.png" alt="D14 result: 14">
+    <img id="rollImage" src="./dice/dice-14.PNG" alt="D14 result: 14">
     <span class="roll-fallback" id="rollFallback">14</span>
   </div>
   <button class="roll-button" id="rollButton" type="button">ROLL D14</button>
@@ -665,15 +665,12 @@ body {
     save("craft",value);
   }
 
-  /* The craft field suggests only the current 14 official crafts.
-     Free typing remains available for custom/future crafts. */
   customCraft.value = load("craft","");
 
   customCraft.addEventListener("input",() => {
     setCraft(customCraft.value);
   });
 
-  /* Keep the existing random D14 craft roll available. */
   $("#randomCraft").addEventListener("click",() => {
     const roll = Math.floor(Math.random() * crafts.length) + 1;
     const result = crafts[roll - 1];
@@ -1202,7 +1199,7 @@ body {
   const rollFallback = $("#rollFallback");
 
   function showRollImage(value) {
-    const imagePath = "./dice/dice-" + value + ".png";
+    const imagePath = "./dice/dice-" + value + ".PNG";
 
     rollFallback.textContent = String(value);
     rollFallback.style.display = "none";
