@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -226,7 +225,7 @@ body {
 
 .zero-reset {
   position:absolute;
-  z-index:7;
+  z-index:9;
   width:4.5%;
   height:4.5%;
   transform:translate(-50%,-50%);
@@ -293,7 +292,9 @@ body {
   object-fit:contain;
 }
 
-.roll-fallback { display:none; }
+.roll-fallback {
+  display:none;
+}
 
 .roll-button {
   display:block;
@@ -448,6 +449,7 @@ body {
 }
 
 .calibration-output {
+  display:none;
   width:100%;
   min-height:100px;
   margin-top:10px;
@@ -490,6 +492,8 @@ body {
   width:30px;
   height:1px;
 }
+
+.sheet.calibrating { cursor:crosshair; }
 
 @media (max-width:420px) {
   body { padding-left:4px; padding-right:4px; }
@@ -536,9 +540,9 @@ body {
     </div>
 
     <input class="field name" data-save="name" placeholder="Character Name">
-    <input class="field magick" data-save="magick" type="number" inputmode="numeric" step="1" placeholder="0">
-    <input class="field skill" data-save="skill" type="number" inputmode="numeric" step="1" placeholder="0">
-    <input class="field combat" data-save="combat" type="number" inputmode="numeric" step="1" placeholder="0">
+    <input class="field magick" data-save="magick" inputmode="numeric" placeholder="0">
+    <input class="field skill" data-save="skill" inputmode="numeric" placeholder="0">
+    <input class="field combat" data-save="combat" inputmode="numeric" placeholder="0">
 
     <textarea class="field quest" data-save="quest" placeholder="Your quest..."></textarea>
     <textarea class="field items" id="itemsField" data-save="items" placeholder="Item 1&#10;Item 2&#10;Item 3"></textarea>
@@ -582,10 +586,10 @@ body {
   <div class="calibration-coordinates" id="calibrationCoordinates">X: --% &nbsp; Y: --%</div>
 
   <div class="calibration-actions">
-    <button class="confirm-calibration" id="confirmCalibration" type="button" disabled>Confirm Point</button>
-    <button class="undo-calibration" id="undoCalibration" type="button" disabled>Undo</button>
+    <button id="confirmCalibration" type="button" disabled>Confirm Point</button>
+    <button id="undoCalibration" type="button" disabled>Undo</button>
     <button id="exitCalibration" type="button">Finish</button>
-    <button class="export-calibration" id="exportCalibration" type="button">Export JSON</button>
+    <button id="exportCalibration" type="button">Export JSON</button>
   </div>
 
   <div class="calibration-progress">
@@ -600,7 +604,7 @@ body {
 <section class="roller">
   <h2>D14 ROLLER</h2>
   <div class="roll-display" id="rollDisplay">
-    <img id="rollImage" src="dice/dice-14.png" alt="D14 result: 14">
+    <img id="rollImage" src="./dice/dice-14.png" alt="D14 result: 14">
     <span class="roll-fallback" id="rollFallback">14</span>
   </div>
   <button class="roll-button" id="rollButton" type="button">ROLL D14</button>
@@ -697,6 +701,21 @@ body {
     save("customCraft",customCraft.value);
   });
 
+  /* ITEM SLOT UNLOCK */
+
+  const unlockButton = $("#unlockItem");
+
+  if(load("fourthItemUnlocked","false") === "true") {
+    unlockButton.classList.add("unlocked");
+    $("#itemsField").placeholder = "Item 1\nItem 2\nItem 3\nItem 4";
+  }
+
+  unlockButton.addEventListener("click",() => {
+    save("fourthItemUnlocked","true");
+    unlockButton.classList.add("unlocked");
+    $("#itemsField").placeholder = "Item 1\nItem 2\nItem 3\nItem 4";
+  });
+
   /* BUFFS */
 
   const buffs = $$(".buff");
@@ -707,12 +726,10 @@ body {
     if(Array.isArray(stored)) {
       activeBuffs = stored.filter(v => Number.isInteger(v) && v >= 0 && v < 6).slice(0,3);
     }
-  } catch(e) {
-    activeBuffs = [];
-  }
+  } catch(e) { activeBuffs = []; }
 
-  buffs.forEach((buff,i) => {
-    buff.checked = activeBuffs.includes(i);
+  buffs.forEach((buff,index) => {
+    buff.checked = activeBuffs.includes(index);
 
     buff.addEventListener("change",() => {
       if(buff.checked && buffs.filter(b => b.checked).length > 3) {
@@ -732,19 +749,19 @@ body {
 
     if(current !== null) {
       const n = Number(current);
-      return Number.isFinite(n) ? Math.max(0,Math.min(4,n)) : 0;
+      return Number.isFinite(n) ? Math.max(0,Math.min(4,n)) : 4;
     }
 
     const old = load("heart" + number,null);
 
     if(old !== null) {
       const n = Number(old);
-      const migrated = Number.isFinite(n) ? Math.max(0,Math.min(4,n)) : 0;
+      const migrated = Number.isFinite(n) ? Math.max(0,Math.min(4,n)) : 4;
       save("health_" + number,String(migrated));
       return migrated;
     }
 
-    return 0;
+    return 4;
   }
 
   function heartSvg(value,number) {
@@ -762,7 +779,6 @@ body {
         <defs><clipPath id="${clip}"><path d="${path}"/></clipPath></defs>
         <g clip-path="url(#${clip})">
           ${fills}
-          <path d="${path}" fill="none" stroke="#8f1717" stroke-width="4" stroke-linejoin="round"/>
           <path d="M50 0 V92 M0 45 H100" fill="none" stroke="#8f1717" stroke-width="4"/>
         </g>
         <path d="${path}" fill="none" stroke="#8f1717" stroke-width="4" stroke-linejoin="round"/>
@@ -777,7 +793,8 @@ body {
     draw();
 
     button.addEventListener("click",() => {
-      value = (value + 1) % 5;
+      // Each tap removes one quarter of a heart. It cannot wrap back to full.
+      value = Math.max(0,value - 1);
       save("health_" + number,String(value));
       draw();
     });
@@ -792,274 +809,361 @@ body {
     [-11,20.7331,97.3583],
     [-10,23.4536,97.2509],
     [-9,26.0309,97.2509],
-    [-8,28.7514,97.3583],
-    [-7,31.7583,97.3583],
-    [-6,34.4788,97.2509],
-    [-5,37.1993,97.3583],
-    [-4,40.2062,97.3583],
-    [-3,42.9267,97.2509],
-    [-2,45.9336,97.3583],
-    [-1,48.6541,97.3583],
-    [1,51.5178,97.3583],
-    [2,54.3815,97.3583],
-    [3,57.1020,97.2509],
-    [4,59.9657,97.3583],
-    [5,62.8294,97.3583],
-    [6,65.5500,97.2509],
-    [7,68.4137,97.3583],
-    [8,71.2774,97.3583],
-    [9,74.1411,97.2509],
-    [10,77.0048,97.3583],
-    [11,79.8685,97.3583],
-    [12,82.7322,97.2509],
-    [13,85.5959,97.3583],
+    [-8,28.8946,97.4656],
+    [-7,31.7583,97.5730],
+    [-6,34.6220,97.3583],
+    [-5,37.3425,97.3583],
+    [-4,40.2062,97.4656],
+    [-3,43.2131,97.4656],
+    [-2,45.7904,97.5730],
+    [-1,48.5109,97.5730],
+    [1,52.3769,97.4656],
+    [2,55.0974,97.3583],
+    [3,58.1042,97.4656],
+    [4,60.6816,97.4656],
+    [5,63.4021,97.5730],
+    [6,66.4089,97.5730],
+    [7,68.9863,97.5730],
+    [8,71.9931,97.4656],
+    [9,74.8568,97.4656],
+    [10,77.5773,97.5730],
+    [11,80.4410,97.5730],
+    [12,83.3047,97.5730],
+    [13,86.0252,97.4656],
     [14,88.8889,97.5730]
   ];
 
   const defaultBuffs = [
     ["Strength",74.5704,34.5361],
-    ["Dexterity",71.9000,40.1418],
-    ["Constitution",74.5704,45.8000],
-    ["Intelligence",82.0000,45.8000],
-    ["Charisma",88.0000,40.0000],
-    ["Wisdom",88.0000,45.8000]
+    ["Dexterity",72.3491,40.1418],
+    ["Constitution",69.9885,45.4467],
+    ["Intelligence",71.2772,50.9880],
+    ["Charisma",76.0023,56.3359],
+    ["Wisdom",77.2909,61.5335]
   ];
 
-  let calibration = null;
+  const defaultZero = {x:50.2291,y:96.7139};
+
+  let calibration = {
+    lore:{},
+    buffs:{},
+    zero:{...defaultZero}
+  };
+
+  defaultLore.forEach(([value,x,y]) => {
+    calibration.lore[String(value)] = {x,y};
+  });
+
+  defaultBuffs.forEach(([name,x,y],i) => {
+    calibration.buffs[String(i)] = {name,x,y};
+  });
+
+  /* LOAD SAVED CALIBRATION, IF PRESENT */
 
   try {
-    calibration = JSON.parse(load("calibration","null"));
-  } catch(e) {
-    calibration = null;
+    const stored = JSON.parse(load("sheet_calibration","null"));
+
+    if(stored && stored.lore && stored.buffs && stored.zero) {
+      calibration = stored;
+    }
+  } catch(e) {}
+
+  function saveCalibration() {
+    save("sheet_calibration",JSON.stringify(calibration));
   }
 
-  if(!calibration || typeof calibration !== "object") {
-    calibration = { lore:defaultLore, buffs:defaultBuffs };
-  }
-
-  if(!Array.isArray(calibration.lore)) calibration.lore = defaultLore;
-  if(!Array.isArray(calibration.buffs)) calibration.buffs = defaultBuffs;
+  /* LORE POINTS */
 
   const loreContainer = $("#lorePoints");
-  let loreValue = Number(load("loreValue","0"));
-  if(!Number.isFinite(loreValue)) loreValue = 0;
-  loreValue = Math.max(-14,Math.min(14,loreValue));
+  let loreValue = Number(load("lore","0"));
 
-  function updateLoreReadout() {
-    $("#loreReadout").textContent = "Lore Points: " + loreValue;
+  if(!Number.isInteger(loreValue) || loreValue < -14 || loreValue > 14) {
+    loreValue = 0;
   }
 
-  function setLore(value) {
-    loreValue = Math.max(-14,Math.min(14,value));
-    save("loreValue",String(loreValue));
-    updateLoreReadout();
-    drawLore();
-  }
+  let calibrationMode = false;
 
   function drawLore() {
     loreContainer.innerHTML = "";
 
-    calibration.lore.forEach(point => {
-      const value = Number(point[0]);
+    defaultLore.forEach(([value]) => {
+      const pos = calibration.lore[String(value)];
       const button = document.createElement("button");
-      button.type = "button";
-      button.className = "lore-point" + (loreValue === value ? " selected" : "");
-      button.style.left = point[1] + "%";
-      button.style.top = point[2] + "%";
-      button.setAttribute("aria-label","Lore point " + value);
 
-      button.addEventListener("click",() => setLore(value));
+      button.type = "button";
+      button.className = "lore-point" + (value === loreValue ? " selected" : "");
+      button.style.left = pos.x + "%";
+      button.style.top = pos.y + "%";
+      button.setAttribute("aria-label","Lore Points " + value);
+
+      button.addEventListener("click",() => {
+        if(calibrationMode) return;
+        loreValue = value;
+        save("lore",String(loreValue));
+        drawLore();
+      });
+
       loreContainer.appendChild(button);
+    });
+
+    $("#loreReadout").textContent = "Lore Points: " + loreValue;
+  }
+
+  function applyBuffPositions() {
+    buffs.forEach((buff,index) => {
+      const pos = calibration.buffs[String(index)];
+      buff.style.left = pos.x + "%";
+      buff.style.top = pos.y + "%";
     });
   }
 
+  function applyZeroPosition() {
+    $("#zeroReset").style.left = calibration.zero.x + "%";
+    $("#zeroReset").style.top = calibration.zero.y + "%";
+  }
+
   drawLore();
-  updateLoreReadout();
+  applyBuffPositions();
+  applyZeroPosition();
+
+  /* LORE ZERO RESET */
 
   let zeroTapCount = 0;
   let zeroTapTimer = null;
 
   $("#zeroReset").addEventListener("click",() => {
+    if(calibrationMode) return;
+
     zeroTapCount++;
+
     if(zeroTapCount >= 3) {
-      setLore(0);
+      loreValue = 0;
+      save("lore","0");
+      drawLore();
       zeroTapCount = 0;
       clearTimeout(zeroTapTimer);
     } else {
       clearTimeout(zeroTapTimer);
-      zeroTapTimer = setTimeout(() => zeroTapCount = 0,700);
+      zeroTapTimer = setTimeout(() => {
+        zeroTapCount = 0;
+      },700);
     }
-  });
-
-  /* BUFF POSITIONS */
-
-  function applyBuffPositions() {
-    calibration.buffs.forEach((point,i) => {
-      const buff = buffs[i];
-      if(!buff || !point) return;
-      buff.style.left = point[1] + "%";
-      buff.style.top = point[2] + "%";
-    });
-  }
-
-  applyBuffPositions();
-
-  /* ITEM SLOT UNLOCK */
-
-  const itemsField = $("#itemsField");
-  const unlockItem = $("#unlockItem");
-
-  if(load("fourthItemUnlocked","false") === "true") {
-    itemsField.style.height = "22%";
-    unlockItem.classList.add("unlocked");
-  }
-
-  unlockItem.addEventListener("click",() => {
-    itemsField.style.height = "22%";
-    unlockItem.classList.add("unlocked");
-    save("fourthItemUnlocked","true");
   });
 
   /* CALIBRATION TOOL */
 
-  const calibrationPanel = $("#calibrationPanel");
-  const calibrationLaunch = $("#calibrationLaunch");
-  const calibrationCrosshair = $("#calibrationCrosshair");
-  const calibrationTarget = $("#calibrationTarget");
-  const calibrationCoordinates = $("#calibrationCoordinates");
-  const confirmCalibration = $("#confirmCalibration");
-  const undoCalibration = $("#undoCalibration");
-  const calibrationCount = $("#calibrationCount");
-  const calibrationProgressFill = $("#calibrationProgressFill");
-  const calibrationOutput = $("#calibrationOutput");
+  const panel = $("#calibrationPanel");
+  const launchButton = $("#calibrationLaunch");
+  const sheet = $("#sheet");
+  const crosshair = $("#calibrationCrosshair");
+  const targetLabel = $("#calibrationTarget");
+  const coordinateLabel = $("#calibrationCoordinates");
+  const confirmButton = $("#confirmCalibration");
+  const undoButton = $("#undoCalibration");
+  const countLabel = $("#calibrationCount");
+  const progressFill = $("#calibrationProgressFill");
+  const output = $("#calibrationOutput");
 
-  let calibrationMode = false;
-  let selectedTarget = null;
-  let pendingPosition = null;
-  let confirmedTargets = [];
-  let calibrationTargets = [];
+  const targets = [];
 
-  function buildCalibrationTargets() {
-    calibrationTargets = [];
-
-    calibration.lore.forEach((point,i) => {
-      calibrationTargets.push({
-        type:"lore",
-        index:i,
-        label:"Lore " + point[0]
-      });
-    });
-
-    calibration.buffs.forEach((point,i) => {
-      calibrationTargets.push({
-        type:"buff",
-        index:i,
-        label:point[0] + " Buff"
-      });
-    });
-  }
-
-  buildCalibrationTargets();
-
-  function updateCalibrationProgress() {
-    const count = confirmedTargets.length;
-    const total = calibrationTargets.length;
-    calibrationCount.textContent = count + " of " + total + " points confirmed";
-    calibrationProgressFill.style.width = (count / total * 100) + "%";
-    undoCalibration.disabled = count === 0;
-  }
-
-  function selectCalibrationTarget(index) {
-    selectedTarget = index;
-    const target = calibrationTargets[index];
-    calibrationTarget.textContent = target ? target.label : "Calibration complete";
-    pendingPosition = null;
-    confirmCalibration.disabled = true;
-    calibrationCoordinates.textContent = "X: --%   Y: --%";
-  }
-
-  calibrationLaunch.addEventListener("click",() => {
-    calibrationMode = true;
-    calibrationPanel.classList.add("open");
-    calibrationLaunch.style.display = "none";
-    calibrationCrosshair.style.display = "none";
-    confirmedTargets = [];
-    selectCalibrationTarget(0);
-    updateCalibrationProgress();
+  defaultLore.filter(([value]) => value < 0).forEach(([value]) => {
+    targets.push({type:"lore",key:String(value),name:String(value)});
   });
 
-  $("#sheet").addEventListener("click",event => {
-    if(!calibrationMode || selectedTarget === null) return;
+  targets.push({type:"zero",key:"zero",name:"Neutral reset (triple tap)"});
 
-    const rect = $("#sheet").getBoundingClientRect();
+  defaultLore.filter(([value]) => value > 0).forEach(([value]) => {
+    targets.push({type:"lore",key:String(value),name:"+" + value});
+  });
+
+  defaultBuffs.forEach(([name],index) => {
+    targets.push({type:"buff",key:String(index),name});
+  });
+
+  let calibrationIndex = 0;
+  let pendingPosition = null;
+  let confirmedTargets = [];
+
+  function currentPosition(target) {
+    if(target.type === "zero") return calibration.zero;
+    if(target.type === "buff") return calibration.buffs[target.key];
+    return calibration.lore[target.key];
+  }
+
+  function setPosition(target,pos) {
+    if(target.type === "zero") calibration.zero = pos;
+    else if(target.type === "buff") calibration.buffs[target.key] = pos;
+    else calibration.lore[target.key] = pos;
+
+    saveCalibration();
+    drawLore();
+    applyBuffPositions();
+    applyZeroPosition();
+  }
+
+  function updateCalibrationDisplay() {
+    if(calibrationIndex >= targets.length) {
+      targetLabel.textContent = "Calibration complete!";
+      coordinateLabel.textContent = "All 35 points confirmed.";
+      confirmButton.disabled = true;
+      countLabel.textContent = "35 of 35 points confirmed";
+      progressFill.style.width = "100%";
+      return;
+    }
+
+    const target = targets[calibrationIndex];
+
+    targetLabel.textContent =
+      (calibrationIndex + 1) + " / " + targets.length +
+      "  |  " + target.name;
+
+    coordinateLabel.textContent = pendingPosition
+      ? "X: " + pendingPosition.x.toFixed(4) +
+        "%   Y: " + pendingPosition.y.toFixed(4) + "%"
+      : "Click the center of the printed point.";
+
+    confirmButton.disabled = !pendingPosition;
+
+    countLabel.textContent =
+      calibrationIndex + " of " + targets.length + " points confirmed";
+
+    progressFill.style.width =
+      (calibrationIndex / targets.length * 100) + "%";
+
+    undoButton.disabled = confirmedTargets.length === 0;
+  }
+
+  function showCrosshair(pos) {
+    pendingPosition = pos;
+    crosshair.style.left = pos.x + "%";
+    crosshair.style.top = pos.y + "%";
+    crosshair.style.display = "block";
+    updateCalibrationDisplay();
+  }
+
+  function beginCalibration() {
+    calibrationMode = true;
+    calibrationIndex = 0;
+    pendingPosition = null;
+    confirmedTargets = [];
+    panel.classList.add("open");
+    sheet.classList.add("calibrating");
+    launchButton.textContent = "CALIBRATION ACTIVE";
+    crosshair.style.display = "none";
+    output.style.display = "none";
+    updateCalibrationDisplay();
+    panel.scrollIntoView({behavior:"smooth",block:"nearest"});
+  }
+
+  function finishCalibration() {
+    calibrationMode = false;
+    pendingPosition = null;
+    sheet.classList.remove("calibrating");
+    crosshair.style.display = "none";
+    launchButton.textContent = "CALIBRATE SHEET";
+    confirmButton.disabled = true;
+    panel.classList.remove("open");
+  }
+
+  launchButton.addEventListener("click",() => {
+    if(calibrationMode) finishCalibration();
+    else beginCalibration();
+  });
+
+  sheet.addEventListener("click",event => {
+    if(!calibrationMode || calibrationIndex >= targets.length) return;
+
+    event.preventDefault();
+    event.stopPropagation();
+
+    const rect = sheet.getBoundingClientRect();
     const x = ((event.clientX - rect.left) / rect.width) * 100;
     const y = ((event.clientY - rect.top) / rect.height) * 100;
 
-    pendingPosition = {x,y};
+    if(x < 0 || x > 100 || y < 0 || y > 100) return;
 
-    calibrationCrosshair.style.left = x + "%";
-    calibrationCrosshair.style.top = y + "%";
-    calibrationCrosshair.style.display = "block";
+    showCrosshair({
+      x:Number(x.toFixed(4)),
+      y:Number(y.toFixed(4))
+    });
+  },true);
 
-    calibrationCoordinates.textContent =
-      "X: " + x.toFixed(4) + "%   Y: " + y.toFixed(4) + "%";
+  confirmButton.addEventListener("click",() => {
+    if(!pendingPosition || calibrationIndex >= targets.length) return;
 
-    confirmCalibration.disabled = false;
-  });
+    const target = targets[calibrationIndex];
+    const previous = {...currentPosition(target)};
 
-  confirmCalibration.addEventListener("click",() => {
-    if(!pendingPosition || selectedTarget === null) return;
+    confirmedTargets.push({target,previous});
+    setPosition(target,{...pendingPosition});
 
-    const target = calibrationTargets[selectedTarget];
-
-    if(target.type === "lore") {
-      calibration.lore[target.index][1] = pendingPosition.x;
-      calibration.lore[target.index][2] = pendingPosition.y;
-    } else {
-      calibration.buffs[target.index][1] = pendingPosition.x;
-      calibration.buffs[target.index][2] = pendingPosition.y;
-    }
-
-    save("calibration",JSON.stringify(calibration));
-    applyBuffPositions();
-    drawLore();
-
-    confirmedTargets.push(selectedTarget);
-    calibrationCrosshair.style.display = "none";
+    calibrationIndex++;
     pendingPosition = null;
-    confirmCalibration.disabled = true;
+    crosshair.style.display = "none";
 
-    if(selectedTarget < calibrationTargets.length - 1) {
-      selectCalibrationTarget(selectedTarget + 1);
-    } else {
-      calibrationTarget.textContent = "All points calibrated!";
-      selectedTarget = null;
-    }
-
-    updateCalibrationProgress();
+    updateCalibrationDisplay();
   });
 
-  undoCalibration.addEventListener("click",() => {
+  undoButton.addEventListener("click",() => {
     if(confirmedTargets.length === 0) return;
 
     const last = confirmedTargets.pop();
-    selectCalibrationTarget(last);
-    updateCalibrationProgress();
+    setPosition(last.target,last.previous);
+
+    calibrationIndex = confirmedTargets.length;
+    pendingPosition = null;
+    crosshair.style.display = "none";
+
+    updateCalibrationDisplay();
   });
 
-  $("#exitCalibration").addEventListener("click",() => {
-    calibrationMode = false;
-    calibrationPanel.classList.remove("open");
-    calibrationLaunch.style.display = "block";
-    calibrationCrosshair.style.display = "none";
+  function makeCalibrationReport() {
+    const points = [];
+
+    defaultLore.filter(([value]) => value < 0).forEach(([value]) => {
+      const p = calibration.lore[String(value)];
+      points.push({type:"lore",name:String(value),x:p.x,y:p.y});
+    });
+
+    points.push({
+      type:"zero",
+      name:"Neutral reset (triple tap)",
+      x:calibration.zero.x,
+      y:calibration.zero.y
+    });
+
+    defaultLore.filter(([value]) => value > 0).forEach(([value]) => {
+      const p = calibration.lore[String(value)];
+      points.push({type:"lore",name:"+" + value,x:p.x,y:p.y});
+    });
+
+    defaultBuffs.forEach(([name],index) => {
+      const p = calibration.buffs[String(index)];
+      points.push({type:"buff",name,x:p.x,y:p.y});
+    });
+
+    return {
+      calibrationVersion:3,
+      sheet:"Wizard City D14",
+      coordinateUnit:"percentage of original sheet width and height",
+      points
+    };
+  }
+
+  $("#exportCalibration").addEventListener("click",async () => {
+    output.value = JSON.stringify(makeCalibrationReport(),null,2);
+    output.style.display = "block";
+    output.focus();
+    output.select();
+
+    try {
+      await navigator.clipboard.writeText(output.value);
+    } catch(e) {}
   });
 
-  $("#exportCalibration").addEventListener("click",() => {
-    calibrationOutput.value = JSON.stringify(calibration,null,2);
-    calibrationOutput.select();
-  });
+  $("#exitCalibration").addEventListener("click",finishCalibration);
 
-  /* D14 ROLLER */
+  /* ROLLER */
 
   let history = [];
 
@@ -1087,26 +1191,38 @@ body {
   const rollImage = $("#rollImage");
   const rollFallback = $("#rollFallback");
 
-  rollImage.addEventListener("load",() => {
-    rollImage.style.display = "block";
-    rollFallback.style.display = "none";
-  });
+  function showRollImage(value) {
+    const imagePath = "./dice/dice-" + value + ".png";
 
-  rollImage.addEventListener("error",() => {
-    rollImage.style.display = "none";
-    rollFallback.textContent = lastRoll === null ? "14" : String(lastRoll);
-    rollFallback.style.display = "block";
-  });
+    rollFallback.textContent = String(value);
+    rollFallback.style.display = "none";
+
+    rollImage.alt = "D14 result: " + value;
+    rollImage.style.display = "block";
+
+    rollImage.onerror = () => {
+      rollImage.style.display = "none";
+      rollFallback.style.display = "block";
+    };
+
+    rollImage.onload = () => {
+      rollImage.style.display = "block";
+      rollFallback.style.display = "none";
+    };
+
+    rollImage.src = imagePath;
+  }
+
+  showRollImage(14);
 
   $("#rollButton").addEventListener("click",() => {
     lastRoll = Math.floor(Math.random() * 14) + 1;
-    rollImage.alt = "D14 result: " + lastRoll;
-    rollFallback.textContent = String(lastRoll);
-    rollImage.style.display = "block";
-    rollFallback.style.display = "none";
-    rollImage.src = "dice/dice-" + lastRoll + ".png";
+
+    showRollImage(lastRoll);
+
     history.unshift(lastRoll);
     history = history.slice(0,50);
+
     save("history",JSON.stringify(history));
     drawHistory();
     compareRolls();
@@ -1132,7 +1248,6 @@ body {
   }
 
   $("#keeperRoll").addEventListener("input",compareRolls);
-
 })();
 </script>
 </body>
