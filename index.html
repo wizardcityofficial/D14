@@ -249,7 +249,7 @@ body {
   top:73.8%;
   width:33.5%;
   height:21.8%;
-  padding:1.1% 1.2%;
+  padding:1% 1.2%;
   display:flex;
   flex-direction:column;
   align-items:center;
@@ -270,12 +270,13 @@ body {
 }
 
 .roll-display {
-  flex:1 1 auto;
+  flex:1 1 0;
   min-height:0;
   width:100%;
   display:flex;
   align-items:center;
   justify-content:center;
+  overflow:hidden;
   font-size:clamp(14px,4vw,28px);
   font-weight:bold;
   color:#3c6b38;
@@ -283,26 +284,31 @@ body {
 
 .roll-display img {
   display:block;
-  max-width:90%;
-  max-height:clamp(30px,7vw,52px);
-  width:auto;
-  height:auto;
+  width:100%;
+  height:100%;
+  max-width:100%;
+  max-height:100%;
   object-fit:contain;
 }
 
-.roll-fallback { display:none; }
+.roll-fallback {
+  display:none;
+  font-size:clamp(24px,7vw,42px);
+  font-weight:bold;
+  color:#3c6b38;
+}
 
 .roll-button {
   flex:0 0 auto;
-  width:68%;
+  width:75%;
   min-height:14px;
-  padding:1px 3px;
+  padding:2px 3px;
   border:0;
   border-radius:4px;
   background:#365d36;
   color:white;
   font-family:'Patrick Hand',cursive;
-  font-size:clamp(8px,1.7vw,12px);
+  font-size:clamp(8px,1.8vw,13px);
   line-height:1.1;
   font-weight:bold;
   cursor:pointer;
@@ -502,7 +508,7 @@ body {
 @media (max-width:420px) {
   body { padding-left:4px; padding-right:4px; }
   .inline-roller { padding:1% 1.2%; }
-  .roll-display img { max-height:clamp(28px,7vw,42px); }
+  .roll-button { min-height:13px; }
 }
 </style>
 </head>
@@ -1187,10 +1193,9 @@ body {
   const rollFallback = $("#rollFallback");
 
   function showRollImage(value) {
-    const firstExtension = value === 1 ? ".png" : ".PNG";
-    const secondExtension = value === 1 ? ".PNG" : ".png";
     const basePath = "./dice/dice-" + value;
-    let triedAlternate = false;
+    const extensions = value === 1 ? [".png",".PNG"] : [".PNG",".png"];
+    let extensionIndex = 0;
 
     rollFallback.textContent = String(value);
     rollFallback.style.display = "none";
@@ -1198,13 +1203,13 @@ body {
     rollImage.style.display = "block";
 
     rollImage.onerror = () => {
-      if (!triedAlternate) {
-        triedAlternate = true;
-        rollImage.src = basePath + secondExtension;
-        return;
+      extensionIndex++;
+      if(extensionIndex < extensions.length) {
+        rollImage.src = basePath + extensions[extensionIndex];
+      } else {
+        rollImage.style.display = "none";
+        rollFallback.style.display = "block";
       }
-      rollImage.style.display = "none";
-      rollFallback.style.display = "block";
     };
 
     rollImage.onload = () => {
@@ -1212,7 +1217,7 @@ body {
       rollFallback.style.display = "none";
     };
 
-    rollImage.src = basePath + firstExtension;
+    rollImage.src = basePath + extensions[extensionIndex];
   }
 
   showRollImage(14);
@@ -1228,6 +1233,10 @@ body {
     save("history",JSON.stringify(history));
     drawHistory();
     compareRolls();
+  });
+
+  $("#rollDisplay").addEventListener("click",() => {
+    $("#rollButton").click();
   });
 
   function compareRolls() {
