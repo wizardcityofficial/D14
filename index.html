@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -265,13 +266,13 @@ body {
 }
 
 .roller h2 {
-  margin:0 0 12px;
+  margin:0 0 8px;
   text-align:center;
   font-family:'Patrick Hand',cursive;
 }
 
 .roll-display {
-  min-height:160px;
+  min-height:210px;
   display:flex;
   align-items:center;
   justify-content:center;
@@ -279,15 +280,24 @@ body {
   font-size:48px;
   font-weight:bold;
   color:#3c6b38;
+  cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+  touch-action:manipulation;
+  user-select:none;
 }
 
 .roll-display img {
   display:block;
   max-width:100%;
-  max-height:180px;
+  max-height:220px;
   width:auto;
   height:auto;
   object-fit:contain;
+  cursor:pointer;
+}
+
+.roll-display:active img {
+  transform:scale(.97);
 }
 
 .roll-fallback {
@@ -296,14 +306,15 @@ body {
 
 .roll-button {
   display:block;
-  width:100%;
-  padding:13px;
+  width:auto;
+  margin:8px auto 0;
+  padding:5px 18px;
   border:0;
-  border-radius:8px;
+  border-radius:6px;
   background:#365d36;
   color:white;
   font-family:'Patrick Hand',cursive;
-  font-size:18px;
+  font-size:14px;
   font-weight:bold;
   cursor:pointer;
 }
@@ -496,7 +507,8 @@ body {
 @media (max-width:420px) {
   body { padding-left:4px; padding-right:4px; }
   .roller { padding:12px; }
-  .roll-display { min-height:140px; }
+  .roll-display { min-height:180px; }
+  .roll-display img { max-height:200px; }
 }
 </style>
 </head>
@@ -601,7 +613,10 @@ body {
 
 <section class="roller">
   <h2>D14 ROLLER</h2>
-  <div class="roll-display" id="rollDisplay">
+  <div class="roll-display" id="rollDisplay"
+       role="button" tabindex="0"
+       aria-label="Click to roll the D14"
+       title="Click to roll the D14">
     <img id="rollImage" src="./dice/dice-14.PNG" alt="D14 result: 14">
     <span class="roll-fallback" id="rollFallback">14</span>
   </div>
@@ -1222,7 +1237,7 @@ body {
 
   showRollImage(14);
 
-  $("#rollButton").addEventListener("click",() => {
+  function rollD14() {
     lastRoll = Math.floor(Math.random() * 14) + 1;
 
     showRollImage(lastRoll);
@@ -1233,6 +1248,18 @@ body {
     save("history",JSON.stringify(history));
     drawHistory();
     compareRolls();
+  }
+
+  /* BOTH THE DICE AND SMALL BUTTON ROLL */
+
+  $("#rollButton").addEventListener("click",rollD14);
+  $("#rollDisplay").addEventListener("click",rollD14);
+
+  $("#rollDisplay").addEventListener("keydown",event => {
+    if(event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      rollD14();
+    }
   });
 
   function compareRolls() {
