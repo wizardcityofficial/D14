@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -51,7 +50,6 @@ body {
   font-size:clamp(10px,2.1vw,15px);
   line-height:1.25;
   padding:2px 4px;
-  min-width:0;
 }
 
 .field:focus {
@@ -407,7 +405,7 @@ body {
 }
 
 .roll-display {
-  min-height:75px;
+  min-height:160px;
   display:flex;
   align-items:center;
   justify-content:center;
@@ -415,6 +413,15 @@ body {
   font-size:48px;
   font-weight:bold;
   color:#3c6b38;
+}
+
+.roll-display img {
+  display:block;
+  max-width:100%;
+  max-height:180px;
+  width:auto;
+  height:auto;
+  object-fit:contain;
 }
 
 .roll-button {
@@ -569,7 +576,7 @@ body {
 
 <section class="roller">
   <h2>D14 ROLLER</h2>
-  <div class="roll-display" id="rollDisplay">14</div>
+  <div class="roll-display" id="rollDisplay"><img id="rollImage" src="dice/dice-14.png" alt="D14 result: 14"></div>
   <button class="roll-button" id="rollButton" type="button">ROLL D14</button>
 
   <div class="keeper-row">
@@ -1189,7 +1196,11 @@ body {
 
   $("#rollButton").addEventListener("click",() => {
     lastRoll = Math.floor(Math.random() * 14) + 1;
-    $("#rollDisplay").textContent = lastRoll;
+
+    const rollImage = $("#rollImage");
+    rollImage.src = "dice/dice-" + lastRoll + ".png";
+    rollImage.alt = "D14 result: " + lastRoll;
+
     history.unshift(lastRoll);
     history = history.slice(0,50);
     save("history",JSON.stringify(history));
