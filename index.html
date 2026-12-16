@@ -69,10 +69,9 @@ body {
   height:2.8%;
 }
 
-.craft-select,
 .custom-craft {
   display:block;
-  width:100%;
+  width:calc(100% - 22px);
   height:100%;
   min-width:0;
   padding:1px 3px;
@@ -85,26 +84,25 @@ body {
   font-size:clamp(9px,1.9vw,14px);
 }
 
-.craft-select {
-  appearance:auto;
-  -webkit-appearance:menulist;
-  cursor:pointer;
-}
-
-.craft-select:focus,
 .custom-craft:focus {
   background:rgba(255,255,255,.9);
   outline:1px dashed rgba(70,50,30,.45);
 }
 
-.craft-select option {
-  background:#fffdf8;
-  color:#211d18;
-  font-size:14px;
-}
-
-.custom-craft {
-  display:none;
+.craft-random {
+  position:absolute;
+  top:0;
+  right:0;
+  width:20px;
+  height:100%;
+  padding:0;
+  border:0;
+  border-left:1px solid rgba(70,50,30,.2);
+  border-radius:0;
+  background:rgba(255,255,255,.72);
+  font-size:clamp(9px,1.8vw,13px);
+  line-height:1;
+  cursor:pointer;
 }
 
 .name {
@@ -507,36 +505,36 @@ body {
 <div class="app">
 
 <div class="sheet-viewport">
-  <div class="sheet" id="sheet">
+  <div class="sheet" id="characterSheet">
 
     <div class="craft-control">
-      <select class="craft-select" id="craftSelect" aria-label="Choose a craft">
-        <option value="custom">Custom</option>
-        <option value="Scribner">Scribner</option>
-        <option value="Trash Bandit">Trash Bandit</option>
-        <option value="Wizard">Wizard</option>
-        <option value="Professional Chef">Professional Chef</option>
-        <option value="Alchemist">Alchemist</option>
-        <option value="Bohemian">Bohemian</option>
-        <option value="Warrior of Whatever">Warrior of Whatever</option>
-        <option value="Influencer">Influencer</option>
-        <option value="Diplomat">Diplomat</option>
-        <option value="H.E.R.D.">H.E.R.D.</option>
-        <option value="Adventurer">Adventurer</option>
-        <option value="Daimyo">Daimyo</option>
-        <option value="Gardener">Gardener</option>
-        <option value="High Wizard">High Wizard</option>
-        <option value="random">🎲 Random D14 Roll</option>
-      </select>
-
       <input
         class="custom-craft"
         id="customCraft"
         type="text"
-        placeholder="Type your craft..."
-        aria-label="Custom craft"
+        list="craftOptions"
+        placeholder="Type craft..."
+        aria-label="Craft"
+        autocomplete="off"
         maxlength="60"
       >
+      <datalist id="craftOptions">
+        <option value="Scribner"></option>
+        <option value="Trash Bandit"></option>
+        <option value="Wizard"></option>
+        <option value="Professional Chef"></option>
+        <option value="Alchemist"></option>
+        <option value="Bohemian"></option>
+        <option value="Warrior of Whatever"></option>
+        <option value="Influencer"></option>
+        <option value="Diplomat"></option>
+        <option value="H.E.R.D."></option>
+        <option value="Adventurer"></option>
+        <option value="Daimyo"></option>
+        <option value="Gardener"></option>
+        <option value="High Wizard"></option>
+      </datalist>
+      <button class="craft-random" id="randomCraft" type="button" aria-label="Random D14 craft roll" title="Random D14 craft roll">🎲</button>
     </div>
 
     <input class="field name" data-save="name" placeholder="Character Name">
@@ -642,76 +640,76 @@ body {
     }
   }
 
+  /* CRAFTS */
+
+  const crafts = [
+    "Scribner",
+    "Trash Bandit",
+    "Wizard",
+    "Professional Chef",
+    "Alchemist",
+    "Bohemian",
+    "Warrior of Whatever",
+    "Influencer",
+    "Diplomat",
+    "H.E.R.D.",
+    "Adventurer",
+    "Daimyo",
+    "Gardener",
+    "High Wizard"
+  ];
+
+  const customCraft = $("#customCraft");
+
+  function setCraft(value) {
+    save("craft",value);
+  }
+
+  /* The craft field suggests only the current 14 official crafts.
+     Free typing remains available for custom/future crafts. */
+  customCraft.value = load("craft","");
+
+  customCraft.addEventListener("input",() => {
+    setCraft(customCraft.value);
+  });
+
+  /* Keep the existing random D14 craft roll available. */
+  $("#randomCraft").addEventListener("click",() => {
+    const roll = Math.floor(Math.random() * crafts.length) + 1;
+    const result = crafts[roll - 1];
+
+    customCraft.value = result;
+    setCraft(result);
+    alert("D14 Craft Roll: " + roll + "\n\n" + result);
+  });
+
   /* CHARACTER FIELDS */
 
   $$("[data-save]").forEach(field => {
     const key = field.dataset.save;
     field.value = load(key,"");
-    field.addEventListener("input",() => save(key,field.value));
+
+    field.addEventListener("input",() => {
+      if(key === "items") {
+        const max = load("fourth_item_slot","false") === "true" ? 4 : 3;
+        const lines = field.value.split("\n");
+        if(lines.length > max) field.value = lines.slice(0,max).join("\n");
+      }
+      save(key,field.value);
+    });
   });
 
-  /* CRAFT SELECTOR */
-
-  const craftSelect = $("#craftSelect");
-  const customCraft = $("#customCraft");
-
-  function showCustomCraft(value="") {
-    craftSelect.style.display = "none";
-    customCraft.style.display = "block";
-    customCraft.value = value;
-    customCraft.focus();
-  }
-
-  function showCraftSelect(value="custom") {
-    customCraft.style.display = "none";
-    craftSelect.style.display = "block";
-    craftSelect.value = value;
-  }
-
-  const savedCraft = load("craft","custom");
-
-  if(savedCraft === "custom" || ![...craftSelect.options].some(o => o.value === savedCraft)) {
-    showCustomCraft(load("customCraft",""));
-  } else {
-    showCraftSelect(savedCraft);
-  }
-
-  craftSelect.addEventListener("change",() => {
-    if(craftSelect.value === "custom") {
-      save("craft","custom");
-      showCustomCraft(load("customCraft",""));
-      return;
-    }
-
-    if(craftSelect.value === "random") {
-      const crafts = [...craftSelect.options]
-        .map(o => o.value)
-        .filter(v => v && v !== "custom" && v !== "random");
-
-      const chosen = crafts[Math.floor(Math.random() * crafts.length)];
-      showCraftSelect(chosen);
-      save("craft",chosen);
-      return;
-    }
-
-    save("craft",craftSelect.value);
-  });
-
-  customCraft.addEventListener("input",() => {
-    save("customCraft",customCraft.value);
-  });
-
-  /* ITEM SLOT UNLOCK */
+  /* INVENTORY */
 
   const unlockButton = $("#unlockItem");
 
-  if(load("fourthItemUnlocked","false") === "true") {
+  if(load("fourth_item_slot","false") === "true") {
     unlockButton.classList.add("unlocked");
     $("#itemsField").placeholder = "Item 1\nItem 2\nItem 3\nItem 4";
   }
 
   unlockButton.addEventListener("click",() => {
-    save("fourthItemUnlocked","true");
+    save("fourth_item_slot","true");
     unlockButton.classList.add("unlocked");
     $("#itemsField").placeholder = "Item 1\nItem 2\nItem 3\nItem 4";
   });
@@ -793,7 +791,6 @@ body {
     draw();
 
     button.addEventListener("click",() => {
-      // Each tap removes one quarter of a heart. It cannot wrap back to full.
       value = Math.max(0,value - 1);
       save("health_" + number,String(value));
       draw();
@@ -954,7 +951,7 @@ body {
 
   const panel = $("#calibrationPanel");
   const launchButton = $("#calibrationLaunch");
-  const sheet = $("#sheet");
+  const sheet = $("#characterSheet");
   const crosshair = $("#calibrationCrosshair");
   const targetLabel = $("#calibrationTarget");
   const coordinateLabel = $("#calibrationCoordinates");
