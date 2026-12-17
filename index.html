@@ -254,7 +254,7 @@ body {
 
 .unlock-item.unlocked { display:none; }
 
-/* D14 IMAGE ON CHARACTER SHEET */
+/* ANIMATED D14 ON CHARACTER SHEET */
 
 .d14-sheet-button {
   position:absolute;
@@ -271,6 +271,7 @@ body {
   align-items:center;
   justify-content:center;
   -webkit-tap-highlight-color:transparent;
+  transform-origin:center;
 }
 
 .d14-sheet-button img {
@@ -284,76 +285,34 @@ body {
   outline:2px dashed #365d36;
 }
 
-/* FULL-SCREEN D14 */
-
-.dice-overlay {
-  display:none;
-  position:fixed;
-  z-index:1000;
-  inset:0;
-  width:100%;
-  height:100%;
-  background:#171713;
-  align-items:center;
-  justify-content:center;
-  flex-direction:column;
-  padding:16px;
+.d14-sheet-button:disabled {
+  cursor:wait;
 }
 
-.dice-overlay.open { display:flex; }
-
-.dice-overlay-image {
-  display:block;
-  max-width:100%;
-  max-height:calc(100% - 125px);
-  width:auto;
-  height:auto;
-  object-fit:contain;
+.d14-sheet-button.rolling {
+  animation:d14Roll 0.14s linear infinite;
 }
 
-.dice-result-number {
-  position:absolute;
-  top:50%;
-  left:50%;
-  transform:translate(-50%,-50%);
-  min-width:76px;
-  min-height:76px;
-  display:grid;
-  place-items:center;
-  border-radius:50%;
-  background:rgba(0,0,0,.78);
-  border:2px solid #eeeae4;
-  color:white;
-  font-size:48px;
-  font-weight:bold;
-  pointer-events:none;
+.d14-sheet-button.rolling img {
+  filter:drop-shadow(0 2px 4px rgba(0,0,0,.3));
 }
 
-.dice-overlay-actions {
-  position:absolute;
-  bottom:20px;
-  left:0;
-  right:0;
-  display:flex;
-  justify-content:center;
-  gap:12px;
-  padding:0 12px;
-}
-
-.dice-overlay-actions button {
-  padding:10px 22px;
-  border:1px solid #eeeae4;
-  border-radius:6px;
-  background:#365d36;
-  color:white;
-  font-family:'Patrick Hand',cursive;
-  font-size:18px;
-  cursor:pointer;
-}
-
-.dice-overlay-actions .close-dice {
-  background:#eeeae4;
-  color:#242019;
+@keyframes d14Roll {
+  0% {
+    transform:rotate(-7deg) scale(.94);
+  }
+  25% {
+    transform:rotate(7deg) scale(1.04);
+  }
+  50% {
+    transform:rotate(-5deg) scale(.96);
+  }
+  75% {
+    transform:rotate(8deg) scale(1.03);
+  }
+  100% {
+    transform:rotate(-7deg) scale(.94);
+  }
 }
 
 /* ROLL TRACKER BELOW SHEET */
@@ -557,12 +516,6 @@ body {
     width:31%;
     height:19.2%;
   }
-
-  .dice-result-number {
-    min-width:65px;
-    min-height:65px;
-    font-size:40px;
-  }
 }
 </style>
 </head>
@@ -622,10 +575,11 @@ body {
     <button class="health-heart h2" data-heart="2" type="button" aria-label="Health heart two"></button>
     <button class="health-heart h3" data-heart="3" type="button" aria-label="Health heart three"></button>
 
-    <!-- D14 BUTTON: positioned in the old grey object's space -->
+    <!-- D14 BUTTON: ANIMATES IN THE OLD GREY DIE SPACE -->
     <button class="d14-sheet-button" id="openDice" type="button"
-      aria-label="Open D14 roller">
-      <img src="./dice/dice-14.PNG" alt="D14. Tap to roll"
+      aria-label="Roll D14">
+      <img id="sheetDiceImage" src="./dice/dice-14.PNG"
+        alt="D14. Tap to roll"
         onerror="this.onerror=null;this.src='./dice/dice-14.png';">
     </button>
 
@@ -685,19 +639,6 @@ body {
     readonly placeholder="Your calibration JSON will appear here."></textarea>
 </section>
 
-</div>
-
-<!-- FULL-SCREEN DICE VIEW -->
-<div class="dice-overlay" id="diceOverlay" aria-hidden="true">
-  <img class="dice-overlay-image" id="fullDiceImage"
-    src="./dice/dice-14.PNG" alt="D14 roll result">
-
-  <div class="dice-result-number" id="diceResultNumber">14</div>
-
-  <div class="dice-overlay-actions">
-    <button id="rollAgain" type="button">ROLL AGAIN</button>
-    <button class="close-dice" id="closeDice" type="button">DONE</button>
-  </div>
 </div>
 
 <script>
@@ -1205,24 +1146,31 @@ body {
     lastRoll = null;
   }
 
-  const overlay = $("#diceOverlay");
-  const fullDiceImage = $("#fullDiceImage");
-  const resultNumber = $("#diceResultNumber");
+  const diceButton = $("#openDice");
+  const sheetDiceImage = $("#sheetDiceImage");
+
+  let rolling = false;
+  let animationInterval = null;
+  let animationTimeout = null;
+
+  /* LOAD THE CORRECT IMAGE FOR A DICE VALUE */
 
   function setDiceImage(value) {
     const base = "./dice/dice-" + value;
     let triedAlternate = false;
 
-    fullDiceImage.onerror = () => {
+    sheetDiceImage.onerror = () => {
       if(!triedAlternate) {
         triedAlternate = true;
-        fullDiceImage.src = base + (value === 1 ? ".PNG" : ".png");
+        sheetDiceImage.src = base + ".png";
       }
     };
 
-    fullDiceImage.src = base + (value === 1 ? ".png" : ".PNG");
-    resultNumber.textContent = value;
+    sheetDiceImage.src = base + ".PNG";
+    sheetDiceImage.alt = "D14 result: " + value;
   }
+
+  /* ROLL HISTORY */
 
   function drawHistory() {
     const container = $("#history");
@@ -1234,6 +1182,8 @@ body {
       container.appendChild(item);
     });
   }
+
+  /* QUEST KEEPER COMPARISON */
 
   function compareRolls() {
     const keeper = $("#keeperRoll");
@@ -1255,11 +1205,14 @@ body {
       : "Keeper wins. Your " + lastRoll + " vs " + value + ".";
   }
 
+  /* SAVE THE COMPLETED ROLL */
+
   function drawRoll(value) {
     lastRoll = value;
     save("last_roll",String(value));
 
     setDiceImage(value);
+
     history.unshift(value);
     history = history.slice(0,50);
 
@@ -1268,49 +1221,58 @@ body {
     compareRolls();
   }
 
+  /* ANIMATE THE DIE IN PLACE */
+
   function rollD14() {
-    const value = Math.floor(Math.random() * 14) + 1;
-    drawRoll(value);
-    openDice();
+    if(rolling || calibrationMode) return;
+
+    rolling = true;
+    diceButton.disabled = true;
+    diceButton.classList.add("rolling");
+    diceButton.setAttribute("aria-busy","true");
+
+    const finalValue = Math.floor(Math.random() * 14) + 1;
+
+    let animationFace = Math.floor(Math.random() * 14) + 1;
+
+    setDiceImage(animationFace);
+
+    /* Cycle through the 14 dice images while the die spins. */
+    animationInterval = setInterval(() => {
+      animationFace = Math.floor(Math.random() * 14) + 1;
+      setDiceImage(animationFace);
+    },85);
+
+    /* Stop the animation and reveal the actual result. */
+    animationTimeout = setTimeout(() => {
+      clearInterval(animationInterval);
+      animationInterval = null;
+      animationTimeout = null;
+
+      diceButton.classList.remove("rolling");
+      diceButton.disabled = false;
+      diceButton.removeAttribute("aria-busy");
+
+      setDiceImage(finalValue);
+      drawRoll(finalValue);
+
+      rolling = false;
+    },1400);
   }
 
-  function openDice() {
-    if(lastRoll === null) {
-      drawRoll(14);
-    } else {
-      setDiceImage(lastRoll);
-    }
-
-    overlay.classList.add("open");
-    overlay.setAttribute("aria-hidden","false");
-  }
-
-  function closeDice() {
-    overlay.classList.remove("open");
-    overlay.setAttribute("aria-hidden","true");
-  }
-
-  $("#openDice").addEventListener("click",() => {
-    if(calibrationMode) return;
-    rollD14();
-  });
-
-  $("#rollAgain").addEventListener("click",rollD14);
-  $("#closeDice").addEventListener("click",closeDice);
+  diceButton.addEventListener("click",rollD14);
   $("#keeperRoll").addEventListener("input",compareRolls);
+
+  /* INITIAL DISPLAY */
 
   drawHistory();
 
   if(lastRoll !== null) {
     setDiceImage(lastRoll);
     compareRolls();
+  } else {
+    setDiceImage(14);
   }
-
-  document.addEventListener("keydown",event => {
-    if(event.key === "Escape" && overlay.classList.contains("open")) {
-      closeDice();
-    }
-  });
 
 })();
 </script>
