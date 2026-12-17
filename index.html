@@ -259,10 +259,10 @@ body {
 .d14-sheet-button {
   position:absolute;
   z-index:15;
-  left:65.5%;
-  top:73.8%;
-  width:33.5%;
-  height:21.8%;
+  left:65%;
+  top:75%;
+  width:34%;
+  height:22%;
   padding:0;
   border:0;
   background:transparent;
@@ -298,21 +298,11 @@ body {
 }
 
 @keyframes d14Roll {
-  0% {
-    transform:rotate(-7deg) scale(.94);
-  }
-  25% {
-    transform:rotate(7deg) scale(1.04);
-  }
-  50% {
-    transform:rotate(-5deg) scale(.96);
-  }
-  75% {
-    transform:rotate(8deg) scale(1.03);
-  }
-  100% {
-    transform:rotate(-7deg) scale(.94);
-  }
+  0% { transform:rotate(-7deg) scale(.94); }
+  25% { transform:rotate(7deg) scale(1.04); }
+  50% { transform:rotate(-5deg) scale(.96); }
+  75% { transform:rotate(8deg) scale(1.03); }
+  100% { transform:rotate(-7deg) scale(.94); }
 }
 
 /* ROLL TRACKER BELOW SHEET */
@@ -403,7 +393,6 @@ body {
 }
 
 .calibration-panel.open { display:block; }
-
 .calibration-panel h3 { margin:0 0 8px; }
 
 .calibration-help {
@@ -511,10 +500,10 @@ body {
   body { padding-left:4px; padding-right:4px; }
 
   .d14-sheet-button {
-    left:67%;
-    top:74.7%;
-    width:31%;
-    height:19.2%;
+    left:66%;
+    top:76%;
+    width:33%;
+    height:20%;
   }
 }
 </style>
@@ -575,7 +564,6 @@ body {
     <button class="health-heart h2" data-heart="2" type="button" aria-label="Health heart two"></button>
     <button class="health-heart h3" data-heart="3" type="button" aria-label="Health heart three"></button>
 
-    <!-- D14 BUTTON: ANIMATES IN THE OLD GREY DIE SPACE -->
     <button class="d14-sheet-button" id="openDice" type="button"
       aria-label="Roll D14">
       <img id="sheetDiceImage" src="./dice/dice-14.PNG"
@@ -592,7 +580,6 @@ body {
   </div>
 </div>
 
-<!-- TRACKER BELOW CHARACTER SHEET -->
 <section class="roller-tracker" aria-label="D14 roll tracker">
   <h2 class="tracker-title">D14 ROLL HISTORY</h2>
 
@@ -1153,8 +1140,6 @@ body {
   let animationInterval = null;
   let animationTimeout = null;
 
-  /* LOAD THE CORRECT IMAGE FOR A DICE VALUE */
-
   function setDiceImage(value) {
     const base = "./dice/dice-" + value;
     let triedAlternate = false;
@@ -1170,8 +1155,6 @@ body {
     sheetDiceImage.alt = "D14 result: " + value;
   }
 
-  /* ROLL HISTORY */
-
   function drawHistory() {
     const container = $("#history");
     container.innerHTML = "";
@@ -1182,8 +1165,6 @@ body {
       container.appendChild(item);
     });
   }
-
-  /* QUEST KEEPER COMPARISON */
 
   function compareRolls() {
     const keeper = $("#keeperRoll");
@@ -1205,8 +1186,6 @@ body {
       : "Keeper wins. Your " + lastRoll + " vs " + value + ".";
   }
 
-  /* SAVE THE COMPLETED ROLL */
-
   function drawRoll(value) {
     lastRoll = value;
     save("last_roll",String(value));
@@ -1221,8 +1200,6 @@ body {
     compareRolls();
   }
 
-  /* ANIMATE THE DIE IN PLACE */
-
   function rollD14() {
     if(rolling || calibrationMode) return;
 
@@ -1232,18 +1209,15 @@ body {
     diceButton.setAttribute("aria-busy","true");
 
     const finalValue = Math.floor(Math.random() * 14) + 1;
-
     let animationFace = Math.floor(Math.random() * 14) + 1;
 
     setDiceImage(animationFace);
 
-    /* Cycle through the 14 dice images while the die spins. */
     animationInterval = setInterval(() => {
       animationFace = Math.floor(Math.random() * 14) + 1;
       setDiceImage(animationFace);
     },85);
 
-    /* Stop the animation and reveal the actual result. */
     animationTimeout = setTimeout(() => {
       clearInterval(animationInterval);
       animationInterval = null;
@@ -1262,8 +1236,6 @@ body {
 
   diceButton.addEventListener("click",rollD14);
   $("#keeperRoll").addEventListener("input",compareRolls);
-
-  /* INITIAL DISPLAY */
 
   drawHistory();
 
