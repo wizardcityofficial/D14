@@ -184,6 +184,7 @@ body {
   width:6.5%; height:5.5%;
   padding:0; border:0;
   background:transparent; cursor:pointer;
+  touch-action:manipulation;
 }
 .h1 { left:70.85%; top:68.05%; }
 .h2 { left:78.65%; top:68.05%; }
@@ -191,34 +192,19 @@ body {
 
 .health-heart svg { display:block; width:100%; height:100%; }
 
-/* LORE POINTS */
+/* MOVING LORE POINT MARKER */
 
-.lore-point {
+.lore-marker {
   position:absolute;
   z-index:16;
   width:2.8%;
   height:2.5%;
-  padding:0;
-  border:0;
-  background:transparent;
-  display:grid;
-  place-items:center;
-  transform:translate(-50%,-50%);
-  cursor:pointer;
-  touch-action:manipulation;
-}
-
-.lore-point::after {
-  content:"";
-  width:48%;
-  height:58%;
   border-radius:50%;
-  background:transparent;
-}
-
-.lore-point.selected::after {
   background:#000;
   box-shadow:0 0 2px #222;
+  transform:translate(-50%,-50%);
+  pointer-events:none;
+  transition:left .12s ease, top .12s ease;
 }
 
 /* ZERO RESET */
@@ -234,6 +220,62 @@ body {
   background:transparent;
   cursor:pointer;
   -webkit-tap-highlight-color:transparent;
+}
+
+/* LORE FADER */
+
+.lore-control {
+  margin:10px 0 16px;
+  padding:10px 14px 12px;
+  background:#fffdf8;
+  border:1px solid #c9c0b2;
+  border-radius:7px;
+}
+
+.lore-control-heading {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  margin-bottom:5px;
+}
+
+.lore-control-title {
+  margin:0;
+  font-size:18px;
+  font-weight:normal;
+}
+
+.lore-value {
+  min-width:48px;
+  text-align:center;
+  font-size:23px;
+  font-weight:bold;
+}
+
+.lore-fader {
+  display:block;
+  width:100%;
+  height:28px;
+  margin:3px 0;
+  padding:0;
+  accent-color:#242019;
+  cursor:pointer;
+  touch-action:pan-y;
+}
+
+.lore-fader-labels {
+  display:flex;
+  justify-content:space-between;
+  font-size:13px;
+  color:#766b5d;
+}
+
+.lore-fader-help {
+  margin-top:5px;
+  text-align:center;
+  font-size:12px;
+  color:#766b5d;
 }
 
 /* FOURTH ITEM SLOT */
@@ -572,7 +614,7 @@ body {
         onerror="this.onerror=null;this.src='./dice/dice-14.png';">
     </button>
 
-    <div id="lorePoints"></div>
+    <div class="lore-marker" id="loreMarker" aria-hidden="true"></div>
 
     <button class="zero-reset" id="zeroReset" type="button"
       aria-label="Triple tap to reset Lore Points to zero"></button>
@@ -580,6 +622,33 @@ body {
     <div class="calibration-crosshair" id="calibrationCrosshair"></div>
   </div>
 </div>
+
+<section class="lore-control" aria-label="Lore Point control">
+  <div class="lore-control-heading">
+    <h2 class="lore-control-title">LORE POINTS</h2>
+    <div class="lore-value" id="loreValueLabel">0</div>
+  </div>
+
+  <input
+    class="lore-fader"
+    id="loreFader"
+    type="range"
+    min="-14"
+    max="14"
+    step="1"
+    value="0"
+    aria-label="Adjust Lore Points">
+
+  <div class="lore-fader-labels">
+    <span>−14</span>
+    <span>0</span>
+    <span>+14</span>
+  </div>
+
+  <div class="lore-fader-help">
+    Slide to move your Lore Point marker across the character sheet.
+  </div>
+</section>
 
 <section class="roller-tracker" aria-label="D14 roll tracker">
   <h2 class="tracker-title">D14 ROLL HISTORY</h2>
@@ -779,11 +848,24 @@ body {
     const number = Number(button.dataset.heart);
     let value = getHeartValue(number);
 
-    function draw() { button.innerHTML = heartSvg(value,number); }
+    // Each heart cycles down to empty, then refills in quarter-heart steps.
+    let direction = -1;
+
+    function draw() {
+      button.innerHTML = heartSvg(value,number);
+      button.setAttribute("aria-label",
+        "Health heart " + number + ": " + value + " of 4 quarters");
+    }
+
     draw();
 
     button.addEventListener("click",() => {
-      value = Math.max(0,value - 1);
+      if(value <= 0) direction = 1;
+      if(value >= 4) direction = -1;
+
+      value += direction;
+      value = Math.max(0,Math.min(4,value));
+
       save("health_" + number,String(value));
       draw();
     });
@@ -838,9 +920,12 @@ body {
     save("sheet_calibration",JSON.stringify(calibration));
   }
 
-  /* LORE POINTS */
+  /* MOVING LORE POINT */
 
-  const loreContainer = $("#lorePoints");
+  const loreMarker = $("#loreMarker");
+  const loreFader = $("#loreFader");
+  const loreValueLabel = $("#loreValueLabel");
+
   let loreValue = Number(load("lore","0"));
 
   if(!Number.isInteger(loreValue) || loreValue < -14 || loreValue > 14) {
@@ -849,29 +934,33 @@ body {
 
   let calibrationMode = false;
 
-  function drawLore() {
-    loreContainer.innerHTML = "";
+  function updateLoreMarker() {
+    const pos = loreValue === 0
+      ? calibration.zero
+      : calibration.lore[String(loreValue)];
 
-    defaultLore.forEach(([value]) => {
-      const pos = calibration.lore[String(value)];
-      const button = document.createElement("button");
+    loreMarker.style.left = pos.x + "%";
+    loreMarker.style.top = pos.y + "%";
 
-      button.type = "button";
-      button.className = "lore-point" + (value === loreValue ? " selected" : "");
-      button.style.left = pos.x + "%";
-      button.style.top = pos.y + "%";
-      button.setAttribute("aria-label","Lore Points " + value);
+    loreFader.value = String(loreValue);
+    loreValueLabel.textContent =
+      loreValue > 0 ? "+" + loreValue : String(loreValue);
 
-      button.addEventListener("click",() => {
-        if(calibrationMode) return;
-        loreValue = value;
-        save("lore",String(loreValue));
-        drawLore();
-      });
-
-      loreContainer.appendChild(button);
-    });
+    loreMarker.setAttribute("aria-label","Lore Points " + loreValue);
   }
+
+  function setLoreValue(value) {
+    loreValue = Math.max(-14,Math.min(14,Number(value)));
+    save("lore",String(loreValue));
+    updateLoreMarker();
+  }
+
+  loreFader.addEventListener("input",() => {
+    if(calibrationMode) return;
+    setLoreValue(loreFader.value);
+  });
+
+  updateLoreMarker();
 
   function applyBuffPositions() {
     buffs.forEach((buff,index) => {
@@ -886,7 +975,6 @@ body {
     $("#zeroReset").style.top = calibration.zero.y + "%";
   }
 
-  drawLore();
   applyBuffPositions();
   applyZeroPosition();
 
@@ -901,9 +989,7 @@ body {
     zeroTapCount++;
 
     if(zeroTapCount >= 3) {
-      loreValue = 0;
-      save("lore","0");
-      drawLore();
+      setLoreValue(0);
       zeroTapCount = 0;
       clearTimeout(zeroTapTimer);
     } else {
@@ -958,7 +1044,7 @@ body {
     else calibration.lore[target.key] = pos;
 
     saveCalibration();
-    drawLore();
+    updateLoreMarker();
     applyBuffPositions();
     applyZeroPosition();
   }
