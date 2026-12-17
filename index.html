@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -37,6 +36,8 @@ body {
   overflow:hidden;
 }
 
+/* CHARACTER FIELDS */
+
 .field {
   position:absolute;
   z-index:2;
@@ -56,6 +57,8 @@ body {
   background:rgba(255,255,255,.55);
   outline:1px dashed rgba(70,50,30,.45);
 }
+
+/* CRAFT SELECTOR */
 
 .craft-control {
   position:absolute;
@@ -130,6 +133,8 @@ body {
 }
 .items::-webkit-scrollbar { display:none; width:0; }
 
+/* BUFFS */
+
 .buff {
   position:absolute;
   z-index:5;
@@ -163,6 +168,8 @@ body {
   box-shadow:0 0 2px rgba(0,0,0,.35);
 }
 
+/* HEARTS */
+
 .heart-cover {
   position:absolute;
   z-index:6;
@@ -182,6 +189,8 @@ body {
 .h3 { left:85.65%; top:69.15%; }
 
 .health-heart svg { display:block; width:100%; height:100%; }
+
+/* LORE POINTS */
 
 .lore-point {
   position:absolute;
@@ -210,6 +219,8 @@ body {
   box-shadow:0 0 2px #222;
 }
 
+/* ZERO RESET */
+
 .zero-reset {
   position:absolute;
   z-index:9;
@@ -222,6 +233,8 @@ body {
   cursor:pointer;
   -webkit-tap-highlight-color:transparent;
 }
+
+/* FOURTH ITEM SLOT */
 
 .unlock-item {
   position:absolute;
@@ -249,7 +262,7 @@ body {
   top:73.8%;
   width:33.5%;
   height:21.8%;
-  padding:1% 1.2%;
+  padding:1.1% 1.2%;
   display:flex;
   flex-direction:column;
   align-items:center;
@@ -270,13 +283,12 @@ body {
 }
 
 .roll-display {
-  flex:1 1 0;
+  flex:1 1 auto;
   min-height:0;
   width:100%;
   display:flex;
   align-items:center;
   justify-content:center;
-  overflow:hidden;
   font-size:clamp(14px,4vw,28px);
   font-weight:bold;
   color:#3c6b38;
@@ -284,31 +296,26 @@ body {
 
 .roll-display img {
   display:block;
-  width:100%;
-  height:100%;
-  max-width:100%;
-  max-height:100%;
+  max-width:90%;
+  max-height:clamp(30px,7vw,52px);
+  width:auto;
+  height:auto;
   object-fit:contain;
 }
 
-.roll-fallback {
-  display:none;
-  font-size:clamp(24px,7vw,42px);
-  font-weight:bold;
-  color:#3c6b38;
-}
+.roll-fallback { display:none; }
 
 .roll-button {
   flex:0 0 auto;
-  width:75%;
+  width:68%;
   min-height:14px;
-  padding:2px 3px;
+  padding:1px 3px;
   border:0;
   border-radius:4px;
   background:#365d36;
   color:white;
   font-family:'Patrick Hand',cursive;
-  font-size:clamp(8px,1.8vw,13px);
+  font-size:clamp(8px,1.7vw,12px);
   line-height:1.1;
   font-weight:bold;
   cursor:pointer;
@@ -377,6 +384,8 @@ body {
 
 .lore-readout { display:none; }
 
+/* CALIBRATION */
+
 .calibration-launch {
   display:block;
   margin:12px auto;
@@ -402,7 +411,9 @@ body {
 
 .calibration-panel.open { display:block; }
 
-.calibration-panel h3 { margin:0 0 8px; }
+.calibration-panel h3 {
+  margin:0 0 8px;
+}
 
 .calibration-help {
   font-size:14px;
@@ -507,8 +518,83 @@ body {
 
 @media (max-width:420px) {
   body { padding-left:4px; padding-right:4px; }
-  .inline-roller { padding:1% 1.2%; }
-  .roll-button { min-height:13px; }
+
+  /* Keep the roller clear of the Lore Point row on mobile. */
+  .inline-roller {
+    left:67%;
+    top:74.7%;
+    width:31%;
+    height:19.2%;
+    padding:1% 1.2%;
+    gap:1px;
+  }
+
+  .inline-roller h2 {
+    flex:0 0 auto;
+    font-size:9px;
+    line-height:1;
+  }
+
+  .roll-display {
+    flex:1 1 0;
+    min-height:0;
+    width:100%;
+    overflow:hidden;
+  }
+
+  .roll-display img {
+    width:100%;
+    height:100%;
+    max-width:100%;
+    max-height:100%;
+    object-fit:contain;
+    transform:scale(1.2);
+  }
+
+  .roll-button {
+    flex:0 0 auto;
+    width:82%;
+    min-height:12px;
+    padding:1px 2px;
+    font-size:9px;
+    line-height:1;
+  }
+
+  .keeper-row {
+    flex:0 0 auto;
+    gap:2px;
+    margin-top:0;
+    font-size:8px;
+  }
+
+  .keeper-row input {
+    width:25%;
+    min-width:18px;
+    max-width:32px;
+    height:11px;
+    padding:0 1px;
+    font-size:9px;
+  }
+
+  .compare-result {
+    flex:0 0 auto;
+    min-height:7px;
+    font-size:7px;
+    line-height:1;
+  }
+
+  .history {
+    flex:0 0 auto;
+    min-height:7px;
+    gap:1px;
+  }
+
+  .history span {
+    min-width:8px;
+    height:7px;
+    padding:0 1px;
+    font-size:6px;
+  }
 }
 </style>
 </head>
@@ -627,6 +713,8 @@ body {
     placeholder="Your calibration JSON will appear here."></textarea>
 </section>
 
+
+
 </div>
 
 <script>
@@ -674,12 +762,15 @@ body {
     save("craft",value);
   }
 
+  /* The craft field suggests only the current 14 official crafts.
+     Free typing remains available for custom/future crafts. */
   customCraft.value = load("craft","");
 
   customCraft.addEventListener("input",() => {
     setCraft(customCraft.value);
   });
 
+  /* Keep the existing random D14 craft roll available. */
   $("#randomCraft").addEventListener("click",() => {
     const roll = Math.floor(Math.random() * crafts.length) + 1;
     const result = crafts[roll - 1];
@@ -803,7 +894,7 @@ body {
     });
   });
 
-  /* CALIBRATION COORDINATES */
+  /* NEW CALIBRATION COORDINATES */
 
   const defaultLore = [
     [-14,12.4284,97.4656],
@@ -860,6 +951,8 @@ body {
   defaultBuffs.forEach(([name,x,y],i) => {
     calibration.buffs[String(i)] = {name,x,y};
   });
+
+  /* LOAD SAVED CALIBRATION, IF PRESENT */
 
   try {
     const stored = JSON.parse(load("sheet_calibration","null"));
@@ -1164,7 +1257,7 @@ body {
 
   $("#exitCalibration").addEventListener("click",finishCalibration);
 
-  /* D14 ROLLER */
+  /* ROLLER */
 
   let history = [];
 
@@ -1193,9 +1286,10 @@ body {
   const rollFallback = $("#rollFallback");
 
   function showRollImage(value) {
+    const firstExtension = value === 1 ? ".png" : ".PNG";
+    const secondExtension = value === 1 ? ".PNG" : ".png";
     const basePath = "./dice/dice-" + value;
-    const extensions = value === 1 ? [".png",".PNG"] : [".PNG",".png"];
-    let extensionIndex = 0;
+    let triedAlternate = false;
 
     rollFallback.textContent = String(value);
     rollFallback.style.display = "none";
@@ -1203,13 +1297,13 @@ body {
     rollImage.style.display = "block";
 
     rollImage.onerror = () => {
-      extensionIndex++;
-      if(extensionIndex < extensions.length) {
-        rollImage.src = basePath + extensions[extensionIndex];
-      } else {
-        rollImage.style.display = "none";
-        rollFallback.style.display = "block";
+      if (!triedAlternate) {
+        triedAlternate = true;
+        rollImage.src = basePath + secondExtension;
+        return;
       }
+      rollImage.style.display = "none";
+      rollFallback.style.display = "block";
     };
 
     rollImage.onload = () => {
@@ -1217,7 +1311,7 @@ body {
       rollFallback.style.display = "none";
     };
 
-    rollImage.src = basePath + extensions[extensionIndex];
+    rollImage.src = basePath + firstExtension;
   }
 
   showRollImage(14);
@@ -1233,10 +1327,6 @@ body {
     save("history",JSON.stringify(history));
     drawHistory();
     compareRolls();
-  });
-
-  $("#rollDisplay").addEventListener("click",() => {
-    $("#rollButton").click();
   });
 
   function compareRolls() {
