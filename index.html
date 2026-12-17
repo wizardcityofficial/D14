@@ -254,15 +254,15 @@ body {
 
 .unlock-item.unlocked { display:none; }
 
-/* ANIMATED D14 ON CHARACTER SHEET */
+/* ANIMATED D14 */
 
 .d14-sheet-button {
   position:absolute;
   z-index:15;
-  left:65%;
-  top:75%;
-  width:34%;
-  height:22%;
+  left:64%;
+  top:77%;
+  width:36%;
+  height:24%;
   padding:0;
   border:0;
   background:transparent;
@@ -290,7 +290,7 @@ body {
 }
 
 .d14-sheet-button.rolling {
-  animation:d14Roll 0.14s linear infinite;
+  animation:d14Roll 0.10s linear infinite;
 }
 
 .d14-sheet-button.rolling img {
@@ -298,14 +298,14 @@ body {
 }
 
 @keyframes d14Roll {
-  0% { transform:rotate(-7deg) scale(.94); }
-  25% { transform:rotate(7deg) scale(1.04); }
-  50% { transform:rotate(-5deg) scale(.96); }
-  75% { transform:rotate(8deg) scale(1.03); }
-  100% { transform:rotate(-7deg) scale(.94); }
+  0% { transform:rotate(-9deg) scale(.92); }
+  25% { transform:rotate(9deg) scale(1.06); }
+  50% { transform:rotate(-7deg) scale(.94); }
+  75% { transform:rotate(10deg) scale(1.05); }
+  100% { transform:rotate(-9deg) scale(.92); }
 }
 
-/* ROLL TRACKER BELOW SHEET */
+/* ROLL TRACKER */
 
 .roller-tracker {
   margin:12px 0 18px;
@@ -500,10 +500,10 @@ body {
   body { padding-left:4px; padding-right:4px; }
 
   .d14-sheet-button {
-    left:66%;
-    top:76%;
-    width:33%;
-    height:20%;
+    left:65%;
+    top:78%;
+    width:35%;
+    height:22%;
   }
 }
 </style>
@@ -1216,7 +1216,7 @@ body {
     animationInterval = setInterval(() => {
       animationFace = Math.floor(Math.random() * 14) + 1;
       setDiceImage(animationFace);
-    },85);
+    },55);
 
     animationTimeout = setTimeout(() => {
       clearInterval(animationInterval);
@@ -1231,7 +1231,7 @@ body {
       drawRoll(finalValue);
 
       rolling = false;
-    },1400);
+    },1000);
   }
 
   diceButton.addEventListener("click",rollD14);
