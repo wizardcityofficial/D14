@@ -33,7 +33,7 @@ body {
   position:relative;
   width:100%;
   aspect-ratio:3 / 4;
-  background:url("CharacterSheet%20(1).png") center / 100% 100% no-repeat;
+  background:url("Character-Sheet.png") center / 100% 100% no-repeat;
   overflow:hidden;
 }
 
@@ -254,138 +254,169 @@ body {
 
 .unlock-item.unlocked { display:none; }
 
-/* INLINE D14 ROLLER */
+/* D14 IMAGE ON CHARACTER SHEET */
 
-.inline-roller {
+.d14-sheet-button {
   position:absolute;
-  z-index:12;
+  z-index:15;
   left:65.5%;
   top:73.8%;
   width:33.5%;
   height:21.8%;
-  padding:1.1% 1.2%;
-  display:flex;
-  flex-direction:column;
-  align-items:center;
-  justify-content:space-between;
-  overflow:hidden;
-  background:#fffdf8;
-  border-radius:4px;
-  color:#242019;
-  text-align:center;
-}
-
-.inline-roller h2 {
-  flex:0 0 auto;
-  margin:0;
-  font-family:'Patrick Hand',cursive;
-  font-size:clamp(8px,2vw,14px);
-  line-height:1;
-}
-
-.roll-display {
-  flex:1 1 auto;
-  min-height:0;
-  width:100%;
+  padding:0;
+  border:0;
+  background:transparent;
+  cursor:pointer;
   display:flex;
   align-items:center;
   justify-content:center;
-  font-size:clamp(14px,4vw,28px);
-  font-weight:bold;
-  color:#3c6b38;
+  -webkit-tap-highlight-color:transparent;
 }
 
-.roll-display img {
+.d14-sheet-button img {
   display:block;
-  max-width:90%;
-  max-height:clamp(30px,7vw,52px);
+  width:100%;
+  height:100%;
+  object-fit:contain;
+}
+
+.d14-sheet-button:focus-visible {
+  outline:2px dashed #365d36;
+}
+
+/* FULL-SCREEN D14 */
+
+.dice-overlay {
+  display:none;
+  position:fixed;
+  z-index:1000;
+  inset:0;
+  width:100%;
+  height:100%;
+  background:#171713;
+  align-items:center;
+  justify-content:center;
+  flex-direction:column;
+  padding:16px;
+}
+
+.dice-overlay.open { display:flex; }
+
+.dice-overlay-image {
+  display:block;
+  max-width:100%;
+  max-height:calc(100% - 125px);
   width:auto;
   height:auto;
   object-fit:contain;
 }
 
-.roll-fallback { display:none; }
+.dice-result-number {
+  position:absolute;
+  top:50%;
+  left:50%;
+  transform:translate(-50%,-50%);
+  min-width:76px;
+  min-height:76px;
+  display:grid;
+  place-items:center;
+  border-radius:50%;
+  background:rgba(0,0,0,.78);
+  border:2px solid #eeeae4;
+  color:white;
+  font-size:48px;
+  font-weight:bold;
+  pointer-events:none;
+}
 
-.roll-button {
-  flex:0 0 auto;
-  width:78%;
-  min-height:16px;
-  padding:2px 3px;
-  border:0;
-  border-radius:4px;
+.dice-overlay-actions {
+  position:absolute;
+  bottom:20px;
+  left:0;
+  right:0;
+  display:flex;
+  justify-content:center;
+  gap:12px;
+  padding:0 12px;
+}
+
+.dice-overlay-actions button {
+  padding:10px 22px;
+  border:1px solid #eeeae4;
+  border-radius:6px;
   background:#365d36;
   color:white;
   font-family:'Patrick Hand',cursive;
-  font-size:clamp(8px,1.7vw,12px);
-  line-height:1.1;
-  font-weight:bold;
+  font-size:18px;
   cursor:pointer;
 }
 
-.keeper-row {
-  flex:0 0 auto;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  gap:2px;
-  width:100%;
-  margin-top:1px;
-  font-size:clamp(7px,1.45vw,10px);
-  line-height:1;
-  white-space:nowrap;
+.dice-overlay-actions .close-dice {
+  background:#eeeae4;
+  color:#242019;
 }
 
-.keeper-row label { flex:0 1 auto; }
+/* ROLL TRACKER BELOW SHEET */
 
-.keeper-row input {
-  width:25%;
-  min-width:18px;
-  max-width:36px;
-  height:14px;
-  padding:0 2px;
-  border:1px solid #9b8e7c;
-  border-radius:3px;
-  font-family:'Patrick Hand',cursive;
-  font-size:10px;
+.roller-tracker {
+  margin:12px 0 18px;
+  padding:12px;
+  background:#fffdf8;
+  border:1px solid #c9c0b2;
+  border-radius:7px;
+}
+
+.tracker-title {
+  margin:0 0 8px;
+  font-size:19px;
   text-align:center;
 }
 
-.compare-result {
-  flex:0 0 auto;
-  width:100%;
-  min-height:9px;
-  font-size:clamp(7px,1.4vw,10px);
-  line-height:1;
-  font-weight:bold;
-}
-
-.history-title {
-  display:none;
-}
-
-.history {
-  flex:0 0 auto;
+.tracker-keeper {
   display:flex;
+  align-items:center;
   justify-content:center;
-  gap:2px;
-  width:100%;
-  min-height:9px;
-  overflow:hidden;
+  gap:8px;
+  font-size:16px;
 }
 
-.history span {
+.tracker-keeper input {
+  width:55px;
+  height:30px;
+  border:1px solid #9b8e7c;
+  border-radius:4px;
+  background:white;
+  font-family:'Patrick Hand',cursive;
+  font-size:16px;
+  text-align:center;
+}
+
+.tracker-result {
+  min-height:24px;
+  margin-top:7px;
+  text-align:center;
+  font-weight:bold;
+  font-size:17px;
+}
+
+.tracker-history {
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:center;
+  gap:5px;
+  margin-top:8px;
+}
+
+.tracker-history span {
   display:inline-grid;
   place-items:center;
-  min-width:10px;
-  height:9px;
-  padding:0 2px;
-  border-radius:3px;
+  min-width:27px;
+  height:25px;
+  padding:0 5px;
+  border-radius:4px;
   background:#e9e4d9;
-  font-size:8px;
-  line-height:1;
+  font-size:14px;
 }
-
-.lore-readout { display:none; }
 
 /* CALIBRATION */
 
@@ -414,9 +445,7 @@ body {
 
 .calibration-panel.open { display:block; }
 
-.calibration-panel h3 {
-  margin:0 0 8px;
-}
+.calibration-panel h3 { margin:0 0 8px; }
 
 .calibration-help {
   font-size:14px;
@@ -522,80 +551,17 @@ body {
 @media (max-width:420px) {
   body { padding-left:4px; padding-right:4px; }
 
-  .inline-roller {
+  .d14-sheet-button {
     left:67%;
     top:74.7%;
     width:31%;
     height:19.2%;
-    padding:1% 1.2%;
-    gap:1px;
   }
 
-  .inline-roller h2 {
-    flex:0 0 auto;
-    font-size:9px;
-    line-height:1;
-  }
-
-  .roll-display {
-    flex:1 1 0;
-    min-height:0;
-    width:100%;
-    overflow:hidden;
-  }
-
-  .roll-display img {
-    width:100%;
-    height:100%;
-    max-width:100%;
-    max-height:100%;
-    object-fit:contain;
-    transform:scale(1.2);
-  }
-
-  .roll-button {
-    flex:0 0 auto;
-    width:82%;
-    min-height:12px;
-    padding:1px 2px;
-    font-size:9px;
-    line-height:1;
-  }
-
-  .keeper-row {
-    flex:0 0 auto;
-    gap:2px;
-    margin-top:0;
-    font-size:8px;
-  }
-
-  .keeper-row input {
-    width:25%;
-    min-width:18px;
-    max-width:32px;
-    height:11px;
-    padding:0 1px;
-    font-size:9px;
-  }
-
-  .compare-result {
-    flex:0 0 auto;
-    min-height:7px;
-    font-size:7px;
-    line-height:1;
-  }
-
-  .history {
-    flex:0 0 auto;
-    min-height:7px;
-    gap:1px;
-  }
-
-  .history span {
-    min-width:8px;
-    height:7px;
-    padding:0 1px;
-    font-size:6px;
+  .dice-result-number {
+    min-width:65px;
+    min-height:65px;
+    font-size:40px;
   }
 }
 </style>
@@ -608,16 +574,10 @@ body {
   <div class="sheet" id="characterSheet">
 
     <div class="craft-control">
-      <input
-        class="custom-craft"
-        id="customCraft"
-        type="text"
-        list="craftOptions"
-        placeholder="Type craft..."
-        aria-label="Craft"
-        autocomplete="off"
-        maxlength="60"
-      >
+      <input class="custom-craft" id="customCraft" type="text"
+        list="craftOptions" placeholder="Type craft..."
+        aria-label="Craft" autocomplete="off" maxlength="60">
+
       <datalist id="craftOptions">
         <option value="Scribner"></option>
         <option value="Trash Bandit"></option>
@@ -634,7 +594,9 @@ body {
         <option value="Gardener"></option>
         <option value="High Wizard"></option>
       </datalist>
-      <button class="craft-random" id="randomCraft" type="button" aria-label="Random D14 craft roll" title="Random D14 craft roll">🎲</button>
+
+      <button class="craft-random" id="randomCraft" type="button"
+        aria-label="Random D14 craft roll">🎲</button>
     </div>
 
     <input class="field name" data-save="name" placeholder="Character Name">
@@ -643,42 +605,29 @@ body {
     <input class="field combat" data-save="combat" inputmode="numeric" placeholder="0">
 
     <textarea class="field quest" data-save="quest" placeholder="Your quest..."></textarea>
-    <textarea class="field items" id="itemsField" data-save="items" placeholder="Item 1&#10;Item 2&#10;Item 3"></textarea>
+    <textarea class="field items" id="itemsField" data-save="items"
+      placeholder="Item 1&#10;Item 2&#10;Item 3"></textarea>
 
     <button class="unlock-item" id="unlockItem" type="button">Unlock 4th</button>
 
-    <input class="buff b1" type="checkbox" data-buff="0" aria-label="Strength buff">
-    <input class="buff b2" type="checkbox" data-buff="1" aria-label="Dexterity buff">
-    <input class="buff b3" type="checkbox" data-buff="2" aria-label="Constitution buff">
-    <input class="buff b4" type="checkbox" data-buff="3" aria-label="Intelligence buff">
-    <input class="buff b5" type="checkbox" data-buff="4" aria-label="Charisma buff">
-    <input class="buff b6" type="checkbox" data-buff="5" aria-label="Wisdom buff">
+    <input class="buff" type="checkbox" data-buff="0" aria-label="Strength buff">
+    <input class="buff" type="checkbox" data-buff="1" aria-label="Dexterity buff">
+    <input class="buff" type="checkbox" data-buff="2" aria-label="Constitution buff">
+    <input class="buff" type="checkbox" data-buff="3" aria-label="Intelligence buff">
+    <input class="buff" type="checkbox" data-buff="4" aria-label="Charisma buff">
+    <input class="buff" type="checkbox" data-buff="5" aria-label="Wisdom buff">
 
     <div class="heart-cover"></div>
     <button class="health-heart h1" data-heart="1" type="button" aria-label="Health heart one"></button>
     <button class="health-heart h2" data-heart="2" type="button" aria-label="Health heart two"></button>
     <button class="health-heart h3" data-heart="3" type="button" aria-label="Health heart three"></button>
 
-    <section class="inline-roller" aria-label="D14 roller">
-      <h2>D14 ROLLER</h2>
-
-      <div class="roll-display" id="rollDisplay">
-        <img id="rollImage" src="./dice/dice-14.PNG" alt="D14 result: 14">
-        <span class="roll-fallback" id="rollFallback">14</span>
-      </div>
-
-      <div class="keeper-row">
-        <label for="keeperRoll">Keeper:</label>
-        <input id="keeperRoll" type="number" min="1" max="14" inputmode="numeric" placeholder="1–14">
-      </div>
-
-      <div class="compare-result" id="compareResult" aria-live="polite"></div>
-      <div class="history" id="history" aria-label="Recent rolls"></div>
-
-      <button class="roll-button" id="rollButton" type="button">ROLL D14</button>
-
-      <div class="lore-readout" id="loreReadout">Lore Points: 0</div>
-    </section>
+    <!-- D14 BUTTON: positioned in the old grey object's space -->
+    <button class="d14-sheet-button" id="openDice" type="button"
+      aria-label="Open D14 roller">
+      <img src="./dice/dice-14.PNG" alt="D14. Tap to roll"
+        onerror="this.onerror=null;this.src='./dice/dice-14.png';">
+    </button>
 
     <div id="lorePoints"></div>
 
@@ -689,12 +638,27 @@ body {
   </div>
 </div>
 
+<!-- TRACKER BELOW CHARACTER SHEET -->
+<section class="roller-tracker" aria-label="D14 roll tracker">
+  <h2 class="tracker-title">D14 ROLL HISTORY</h2>
+
+  <div class="tracker-keeper">
+    <label for="keeperRoll">Quest Keeper:</label>
+    <input id="keeperRoll" type="number" min="1" max="14"
+      inputmode="numeric" placeholder="1–14">
+  </div>
+
+  <div class="tracker-result" id="compareResult" aria-live="polite"></div>
+  <div class="tracker-history" id="history" aria-label="Recent rolls"></div>
+</section>
+
 <button class="calibration-launch" id="calibrationLaunch" type="button">
   CALIBRATE SHEET
 </button>
 
 <section class="calibration-panel" id="calibrationPanel">
   <h3>Sheet Calibration</h3>
+
   <div class="calibration-help">
     Select a point below, then click the exact center of its printed circle
     on the character sheet. Check the red crosshair. Click again to adjust
@@ -714,12 +678,26 @@ body {
   <div class="calibration-progress">
     <div class="calibration-progress-fill" id="calibrationProgressFill"></div>
   </div>
+
   <div class="calibration-count" id="calibrationCount">0 of 35 points confirmed</div>
 
-  <textarea class="calibration-output" id="calibrationOutput" readonly
-    placeholder="Your calibration JSON will appear here."></textarea>
+  <textarea class="calibration-output" id="calibrationOutput"
+    readonly placeholder="Your calibration JSON will appear here."></textarea>
 </section>
 
+</div>
+
+<!-- FULL-SCREEN DICE VIEW -->
+<div class="dice-overlay" id="diceOverlay" aria-hidden="true">
+  <img class="dice-overlay-image" id="fullDiceImage"
+    src="./dice/dice-14.PNG" alt="D14 roll result">
+
+  <div class="dice-result-number" id="diceResultNumber">14</div>
+
+  <div class="dice-overlay-actions">
+    <button id="rollAgain" type="button">ROLL AGAIN</button>
+    <button class="close-dice" id="closeDice" type="button">DONE</button>
+  </div>
 </div>
 
 <script>
@@ -745,20 +723,9 @@ body {
   /* CRAFTS */
 
   const crafts = [
-    "Scribner",
-    "Trash Bandit",
-    "Wizard",
-    "Professional Chef",
-    "Alchemist",
-    "Bohemian",
-    "Warrior of Whatever",
-    "Influencer",
-    "Diplomat",
-    "H.E.R.D.",
-    "Adventurer",
-    "Daimyo",
-    "Gardener",
-    "High Wizard"
+    "Scribner","Trash Bandit","Wizard","Professional Chef",
+    "Alchemist","Bohemian","Warrior of Whatever","Influencer",
+    "Diplomat","H.E.R.D.","Adventurer","Daimyo","Gardener","High Wizard"
   ];
 
   const customCraft = $("#customCraft");
@@ -769,14 +736,11 @@ body {
 
   customCraft.value = load("craft","");
 
-  customCraft.addEventListener("input",() => {
-    setCraft(customCraft.value);
-  });
+  customCraft.addEventListener("input",() => setCraft(customCraft.value));
 
   $("#randomCraft").addEventListener("click",() => {
     const roll = Math.floor(Math.random() * crafts.length) + 1;
     const result = crafts[roll - 1];
-
     customCraft.value = result;
     setCraft(result);
     alert("D14 Craft Roll: " + roll + "\n\n" + result);
@@ -896,37 +860,23 @@ body {
     });
   });
 
-  /* NEW CALIBRATION COORDINATES */
+  /* CALIBRATION COORDINATES */
 
   const defaultLore = [
-    [-14,12.4284,97.4656],
-    [-13,15.0057,97.3583],
-    [-12,17.7262,97.4656],
-    [-11,20.7331,97.3583],
-    [-10,23.4536,97.2509],
-    [-9,26.0309,97.2509],
-    [-8,28.8946,97.4656],
-    [-7,31.7583,97.5730],
-    [-6,34.6220,97.3583],
-    [-5,37.3425,97.3583],
-    [-4,40.2062,97.4656],
-    [-3,43.2131,97.4656],
-    [-2,45.7904,97.5730],
-    [-1,48.5109,97.5730],
-    [1,52.3769,97.4656],
-    [2,55.0974,97.3583],
-    [3,58.1042,97.4656],
-    [4,60.6816,97.4656],
-    [5,63.4021,97.5730],
-    [6,66.4089,97.5730],
-    [7,68.9863,97.5730],
-    [8,71.9931,97.4656],
-    [9,74.8568,97.4656],
-    [10,77.5773,97.5730],
-    [11,80.4410,97.5730],
-    [12,83.3047,97.5730],
-    [13,86.0252,97.4656],
-    [14,88.8889,97.5730]
+    [-14,12.4284,97.4656],[-13,15.0057,97.3583],
+    [-12,17.7262,97.4656],[-11,20.7331,97.3583],
+    [-10,23.4536,97.2509],[-9,26.0309,97.2509],
+    [-8,28.8946,97.4656],[-7,31.7583,97.5730],
+    [-6,34.6220,97.3583],[-5,37.3425,97.3583],
+    [-4,40.2062,97.4656],[-3,43.2131,97.4656],
+    [-2,45.7904,97.5730],[-1,48.5109,97.5730],
+    [1,52.3769,97.4656],[2,55.0974,97.3583],
+    [3,58.1042,97.4656],[4,60.6816,97.4656],
+    [5,63.4021,97.5730],[6,66.4089,97.5730],
+    [7,68.9863,97.5730],[8,71.9931,97.4656],
+    [9,74.8568,97.4656],[10,77.5773,97.5730],
+    [11,80.4410,97.5730],[12,83.3047,97.5730],
+    [13,86.0252,97.4656],[14,88.8889,97.5730]
   ];
 
   const defaultBuffs = [
@@ -940,11 +890,7 @@ body {
 
   const defaultZero = {x:50.2291,y:96.7139};
 
-  let calibration = {
-    lore:{},
-    buffs:{},
-    zero:{...defaultZero}
-  };
+  let calibration = {lore:{},buffs:{},zero:{...defaultZero}};
 
   defaultLore.forEach(([value,x,y]) => {
     calibration.lore[String(value)] = {x,y};
@@ -954,14 +900,9 @@ body {
     calibration.buffs[String(i)] = {name,x,y};
   });
 
-  /* LOAD SAVED CALIBRATION, IF PRESENT */
-
   try {
     const stored = JSON.parse(load("sheet_calibration","null"));
-
-    if(stored && stored.lore && stored.buffs && stored.zero) {
-      calibration = stored;
-    }
+    if(stored && stored.lore && stored.buffs && stored.zero) calibration = stored;
   } catch(e) {}
 
   function saveCalibration() {
@@ -1001,8 +942,6 @@ body {
 
       loreContainer.appendChild(button);
     });
-
-    $("#loreReadout").textContent = "Lore Points: " + loreValue;
   }
 
   function applyBuffPositions() {
@@ -1040,9 +979,7 @@ body {
       clearTimeout(zeroTapTimer);
     } else {
       clearTimeout(zeroTapTimer);
-      zeroTapTimer = setTimeout(() => {
-        zeroTapCount = 0;
-      },700);
+      zeroTapTimer = setTimeout(() => zeroTapCount = 0,700);
     }
   });
 
@@ -1109,9 +1046,8 @@ body {
 
     const target = targets[calibrationIndex];
 
-    targetLabel.textContent =
-      (calibrationIndex + 1) + " / " + targets.length +
-      "  |  " + target.name;
+    targetLabel.textContent = (calibrationIndex + 1) + " / " +
+      targets.length + "  |  " + target.name;
 
     coordinateLabel.textContent = pendingPosition
       ? "X: " + pendingPosition.x.toFixed(4) +
@@ -1119,13 +1055,10 @@ body {
       : "Click the center of the printed point.";
 
     confirmButton.disabled = !pendingPosition;
-
-    countLabel.textContent =
-      calibrationIndex + " of " + targets.length + " points confirmed";
-
+    countLabel.textContent = calibrationIndex +
+      " of " + targets.length + " points confirmed";
     progressFill.style.width =
       (calibrationIndex / targets.length * 100) + "%";
-
     undoButton.disabled = confirmedTargets.length === 0;
   }
 
@@ -1196,7 +1129,6 @@ body {
     calibrationIndex++;
     pendingPosition = null;
     crosshair.style.display = "none";
-
     updateCalibrationDisplay();
   });
 
@@ -1209,7 +1141,6 @@ body {
     calibrationIndex = confirmedTargets.length;
     pendingPosition = null;
     crosshair.style.display = "none";
-
     updateCalibrationDisplay();
   });
 
@@ -1252,14 +1183,13 @@ body {
     output.focus();
     output.select();
 
-    try {
-      await navigator.clipboard.writeText(output.value);
-    } catch(e) {}
+    try { await navigator.clipboard.writeText(output.value); }
+    catch(e) {}
   });
 
   $("#exitCalibration").addEventListener("click",finishCalibration);
 
-  /* ROLLER */
+  /* D14 ROLLER */
 
   let history = [];
 
@@ -1270,66 +1200,40 @@ body {
     }
   } catch(e) { history = []; }
 
+  let lastRoll = Number(load("last_roll","0"));
+  if(!Number.isInteger(lastRoll) || lastRoll < 1 || lastRoll > 14) {
+    lastRoll = null;
+  }
+
+  const overlay = $("#diceOverlay");
+  const fullDiceImage = $("#fullDiceImage");
+  const resultNumber = $("#diceResultNumber");
+
+  function setDiceImage(value) {
+    const base = "./dice/dice-" + value;
+    let triedAlternate = false;
+
+    fullDiceImage.onerror = () => {
+      if(!triedAlternate) {
+        triedAlternate = true;
+        fullDiceImage.src = base + (value === 1 ? ".PNG" : ".png");
+      }
+    };
+
+    fullDiceImage.src = base + (value === 1 ? ".png" : ".PNG");
+    resultNumber.textContent = value;
+  }
+
   function drawHistory() {
     const container = $("#history");
     container.innerHTML = "";
 
-    history.slice(0,10).forEach(value => {
+    history.slice(0,14).forEach(value => {
       const item = document.createElement("span");
       item.textContent = value;
       container.appendChild(item);
     });
   }
-
-  drawHistory();
-
-  let lastRoll = null;
-  const rollImage = $("#rollImage");
-  const rollFallback = $("#rollFallback");
-
-  function showRollImage(value) {
-    const firstExtension = value === 1 ? ".png" : ".PNG";
-    const secondExtension = value === 1 ? ".PNG" : ".png";
-    const basePath = "./dice/dice-" + value;
-    let triedAlternate = false;
-
-    rollFallback.textContent = String(value);
-    rollFallback.style.display = "none";
-    rollImage.alt = "D14 result: " + value;
-    rollImage.style.display = "block";
-
-    rollImage.onerror = () => {
-      if (!triedAlternate) {
-        triedAlternate = true;
-        rollImage.src = basePath + secondExtension;
-        return;
-      }
-      rollImage.style.display = "none";
-      rollFallback.style.display = "block";
-    };
-
-    rollImage.onload = () => {
-      rollImage.style.display = "block";
-      rollFallback.style.display = "none";
-    };
-
-    rollImage.src = basePath + firstExtension;
-  }
-
-  showRollImage(14);
-
-  $("#rollButton").addEventListener("click",() => {
-    lastRoll = Math.floor(Math.random() * 14) + 1;
-
-    showRollImage(lastRoll);
-
-    history.unshift(lastRoll);
-    history = history.slice(0,50);
-
-    save("history",JSON.stringify(history));
-    drawHistory();
-    compareRolls();
-  });
 
   function compareRolls() {
     const keeper = $("#keeperRoll");
@@ -1337,7 +1241,7 @@ body {
     const value = Number(keeper.value);
 
     if(lastRoll === null || keeper.value === "") {
-      result.textContent = "";
+      result.textContent = lastRoll === null ? "" : "Your roll: " + lastRoll;
       return;
     }
 
@@ -1346,11 +1250,68 @@ body {
       return;
     }
 
-    result.textContent =
-      lastRoll >= value ? "You win the roll!" : "Quest Keeper wins the roll.";
+    result.textContent = lastRoll >= value
+      ? "Your " + lastRoll + " beats the Keeper's " + value + ". You win!"
+      : "Keeper wins. Your " + lastRoll + " vs " + value + ".";
   }
 
+  function drawRoll(value) {
+    lastRoll = value;
+    save("last_roll",String(value));
+
+    setDiceImage(value);
+    history.unshift(value);
+    history = history.slice(0,50);
+
+    save("history",JSON.stringify(history));
+    drawHistory();
+    compareRolls();
+  }
+
+  function rollD14() {
+    const value = Math.floor(Math.random() * 14) + 1;
+    drawRoll(value);
+    openDice();
+  }
+
+  function openDice() {
+    if(lastRoll === null) {
+      drawRoll(14);
+    } else {
+      setDiceImage(lastRoll);
+    }
+
+    overlay.classList.add("open");
+    overlay.setAttribute("aria-hidden","false");
+  }
+
+  function closeDice() {
+    overlay.classList.remove("open");
+    overlay.setAttribute("aria-hidden","true");
+  }
+
+  $("#openDice").addEventListener("click",() => {
+    if(calibrationMode) return;
+    rollD14();
+  });
+
+  $("#rollAgain").addEventListener("click",rollD14);
+  $("#closeDice").addEventListener("click",closeDice);
   $("#keeperRoll").addEventListener("input",compareRolls);
+
+  drawHistory();
+
+  if(lastRoll !== null) {
+    setDiceImage(lastRoll);
+    compareRolls();
+  }
+
+  document.addEventListener("keydown",event => {
+    if(event.key === "Escape" && overlay.classList.contains("open")) {
+      closeDice();
+    }
+  });
+
 })();
 </script>
 </body>
