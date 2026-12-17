@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -307,9 +308,9 @@ body {
 
 .roll-button {
   flex:0 0 auto;
-  width:68%;
-  min-height:14px;
-  padding:1px 3px;
+  width:78%;
+  min-height:16px;
+  padding:2px 3px;
   border:0;
   border-radius:4px;
   background:#365d36;
@@ -358,7 +359,9 @@ body {
   font-weight:bold;
 }
 
-.history-title { display:none; }
+.history-title {
+  display:none;
+}
 
 .history {
   flex:0 0 auto;
@@ -519,7 +522,6 @@ body {
 @media (max-width:420px) {
   body { padding-left:4px; padding-right:4px; }
 
-  /* Keep the roller clear of the Lore Point row on mobile. */
   .inline-roller {
     left:67%;
     top:74.7%;
@@ -659,17 +661,22 @@ body {
 
     <section class="inline-roller" aria-label="D14 roller">
       <h2>D14 ROLLER</h2>
+
       <div class="roll-display" id="rollDisplay">
         <img id="rollImage" src="./dice/dice-14.PNG" alt="D14 result: 14">
         <span class="roll-fallback" id="rollFallback">14</span>
       </div>
-      <button class="roll-button" id="rollButton" type="button">ROLL D14</button>
+
       <div class="keeper-row">
         <label for="keeperRoll">Keeper:</label>
         <input id="keeperRoll" type="number" min="1" max="14" inputmode="numeric" placeholder="1–14">
       </div>
+
       <div class="compare-result" id="compareResult" aria-live="polite"></div>
       <div class="history" id="history" aria-label="Recent rolls"></div>
+
+      <button class="roll-button" id="rollButton" type="button">ROLL D14</button>
+
       <div class="lore-readout" id="loreReadout">Lore Points: 0</div>
     </section>
 
@@ -712,8 +719,6 @@ body {
   <textarea class="calibration-output" id="calibrationOutput" readonly
     placeholder="Your calibration JSON will appear here."></textarea>
 </section>
-
-
 
 </div>
 
@@ -762,15 +767,12 @@ body {
     save("craft",value);
   }
 
-  /* The craft field suggests only the current 14 official crafts.
-     Free typing remains available for custom/future crafts. */
   customCraft.value = load("craft","");
 
   customCraft.addEventListener("input",() => {
     setCraft(customCraft.value);
   });
 
-  /* Keep the existing random D14 craft roll available. */
   $("#randomCraft").addEventListener("click",() => {
     const roll = Math.floor(Math.random() * crafts.length) + 1;
     const result = crafts[roll - 1];
